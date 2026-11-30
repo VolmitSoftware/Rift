@@ -124,21 +124,21 @@ public final class RiftPlaceholderService implements Listener, AutoCloseable {
         if (!active.get()) {
             return;
         }
-        List<WorldSnapshot> worlds = plugin.worldInventory().snapshots();
+        List<WorldSnapshot> worlds = plugin.runtime().worldInventory().snapshots();
         Set<String> busy = new HashSet<>();
         for (WorldSnapshot world : worlds) {
-            if (plugin.lifecycle().isBusy(world.name())) {
+            if (plugin.runtime().lifecycle().isBusy(world.name())) {
                 busy.add(world.name().toLowerCase(Locale.ROOT));
             }
         }
-        values.install(worlds, busy, plugin.lifecycle().activeOperationCount());
+        values.install(worlds, busy, plugin.runtime().lifecycle().activeOperationCount());
         refreshTask = FoliaScheduler.scheduleGlobal(plugin, new FoliaScheduler.DelayedTask(
                 20L, this::refresh, () -> { }));
     }
 
     private void cachePlayer(Player player) {
         if (active.get()) {
-            values.playerWorld(player.getUniqueId(), RiftWorldIdentity.logicalName(player.getWorld(), plugin.profiles()));
+            values.playerWorld(player.getUniqueId(), RiftWorldIdentity.logicalName(player.getWorld(), plugin.runtime().profiles()));
         }
     }
 }

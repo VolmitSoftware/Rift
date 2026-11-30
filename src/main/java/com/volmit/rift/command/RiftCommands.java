@@ -44,10 +44,10 @@ public final class RiftCommands {
 
     public RiftCommands(Rift plugin) {
         this.plugin = plugin;
-        this.language = plugin.language();
-        this.lifecycle = plugin.lifecycle();
-        this.inventory = plugin.worldInventory();
-        this.capabilities = plugin.capabilities();
+        this.language = plugin.runtime().language();
+        this.lifecycle = plugin.runtime().lifecycle();
+        this.inventory = plugin.runtime().worldInventory();
+        this.capabilities = plugin.runtime().capabilities();
         debug = new RiftDebugCommands(plugin);
         policy = new RiftPolicyCommands(plugin);
     }
@@ -183,9 +183,9 @@ public final class RiftCommands {
         if (filter == null) {
             return;
         }
-        WorldTagSelector selector = new WorldTagSelector(plugin.profiles().all());
+        WorldTagSelector selector = new WorldTagSelector(plugin.runtime().profiles().all());
         List<WorldSnapshot> snapshots = selector.select(inventory.snapshots(), filter);
-        List<TrashEntry> trashEntries = filter.equals("all") ? plugin.trash().all() : List.of();
+        List<TrashEntry> trashEntries = filter.equals("all") ? plugin.runtime().trash().all() : List.of();
         List<String> entries = new ArrayList<>(snapshots.size() + trashEntries.size() + 2);
         if (group) {
             for (Map.Entry<String, List<WorldSnapshot>> section : selector.group(snapshots, filter).entrySet()) {
@@ -232,7 +232,7 @@ public final class RiftCommands {
         if (filter == null) {
             return;
         }
-        WorldTagSelector selector = new WorldTagSelector(plugin.profiles().all());
+        WorldTagSelector selector = new WorldTagSelector(plugin.runtime().profiles().all());
         List<WorldSnapshot> selected = selector.select(inventory.snapshots(), filter);
         lifecycle.checkAll(sender, selected, results -> {
             List<String> entries = new ArrayList<>();
@@ -341,7 +341,7 @@ public final class RiftCommands {
             language.send(sender, RiftMessages.PLAYER_ONLY);
             return;
         }
-        plugin.configMenu().open(player);
+        plugin.runtime().configMenu().open(player);
         language.send(player, RiftMessages.CONFIG_OPENED);
     }
 
@@ -349,7 +349,7 @@ public final class RiftCommands {
     public void language(
             @Param(name = "sender", description = "Command sender", descriptionKey = "rift.parameter.sender", contextual = true) CommandSender sender
     ) {
-        plugin.languageSwitcher().open(sender);
+        plugin.runtime().languageSwitcher().open(sender);
     }
 
     @Director(name = "status", description = "Inspect Rift and platform state", descriptionKey = "rift.command.status")
@@ -371,14 +371,14 @@ public final class RiftCommands {
                 capabilities.isFolia() ? "Folia" : "Paper"));
         entries.add(menuDetail(sender, RiftMessages.LABEL_DYNAMIC_LIFECYCLE,
                 capabilities.supportsDynamicWorldLifecycle()));
-        entries.add(menuDetail(sender, RiftMessages.LABEL_WORLD_CONTAINER, plugin.paths().worldContainer()));
-        entries.add(menuDetail(sender, RiftMessages.LABEL_WRITABLE, Files.isWritable(plugin.paths().worldContainer())));
+        entries.add(menuDetail(sender, RiftMessages.LABEL_WORLD_CONTAINER, plugin.runtime().paths().worldContainer()));
+        entries.add(menuDetail(sender, RiftMessages.LABEL_WRITABLE, Files.isWritable(plugin.runtime().paths().worldContainer())));
         entries.add(menuDetail(sender, RiftMessages.LABEL_LOCALE, language.activeLocale()));
         entries.add(menuDetail(sender, RiftMessages.LABEL_WORLD_COUNTS,
                 loaded + " " + label(sender, RiftMessages.LABEL_LOADED)
                         + ", " + managed + " " + label(sender, RiftMessages.LABEL_MANAGED)
                         + ", " + missing + " " + label(sender, RiftMessages.LABEL_MISSING)));
-        entries.add(menuDetail(sender, RiftMessages.LABEL_QUARANTINE_ENTRIES, plugin.trash().all().size()));
+        entries.add(menuDetail(sender, RiftMessages.LABEL_QUARANTINE_ENTRIES, plugin.runtime().trash().all().size()));
         if (capabilities.isFolia()) {
             entries.add(language.textWithoutPrefix(
                     sender, RiftMessages.FOLIA_STATUS_NOTE, MessageArgs.empty()).miniMessage());

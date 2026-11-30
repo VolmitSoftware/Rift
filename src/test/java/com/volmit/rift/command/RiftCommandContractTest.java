@@ -8,6 +8,7 @@ import art.arcane.volmlib.util.director.runtime.DirectorRoute;
 import art.arcane.volmlib.util.director.runtime.DirectorRuntimeNode;
 import art.arcane.volmlib.util.scheduling.FoliaScheduler;
 import com.volmit.rift.Rift;
+import com.volmit.rift.RiftRuntime;
 import com.volmit.rift.config.RiftConfig;
 import com.volmit.rift.localization.RiftLocalization;
 import com.volmit.rift.storage.WorldProfile;
@@ -137,12 +138,13 @@ final class RiftCommandContractTest {
     @Test
     void versionIsListedOnlyUnderDebugAndBothPathsSendTheInstalledVersion() throws Exception {
         Rift plugin = mock(Rift.class);
+        when(plugin.runtime()).thenReturn(mock(RiftRuntime.class));
         when(plugin.getLogger()).thenReturn(Logger.getLogger(RiftCommandContractTest.class.getName()));
         RiftLocalization language = new RiftLocalization(plugin, () -> new RiftConfig().normalize(),
                 temporaryDirectory.resolve("languages").toFile());
         assertThat(language.loadInitial()).isTrue();
         language.install(language.prepareSnapshot("en_US", "[runtime]\nprefix = \"&b&lPORTAL\"\n"));
-        when(plugin.language()).thenReturn(language);
+        when(plugin.runtime().language()).thenReturn(language);
         when(plugin.getDescription()).thenReturn(new PluginDescriptionFile("Rift", "2.7.4", "example.Main"));
         RiftCommandService service = new RiftCommandService(plugin);
         DirectorMiniMenu.DirectorHelpPage root = DirectorMiniMenu.resolveHelp(service.director(), List.of()).orElseThrow();
@@ -281,8 +283,9 @@ final class RiftCommandContractTest {
     @Test
     void placementSuggestionsIncludeManagedWorldsAndServerDefault() throws Exception {
         Rift plugin = mock(Rift.class);
+        when(plugin.runtime()).thenReturn(mock(RiftRuntime.class));
         WorldProfileStore profiles = mock(WorldProfileStore.class);
-        when(plugin.profiles()).thenReturn(profiles);
+        when(plugin.runtime().profiles()).thenReturn(profiles);
         WorldProfile lobby = new WorldProfile();
         lobby.setName("Lobby");
         when(profiles.all()).thenReturn(List.of(lobby));
@@ -306,9 +309,10 @@ final class RiftCommandContractTest {
     @Test
     void admissionCommandsRequirePolicyPermissionAndUseTheTypedSetters() {
         Rift plugin = mock(Rift.class);
+        when(plugin.runtime()).thenReturn(mock(RiftRuntime.class));
         WorldPolicyService policies = mock(WorldPolicyService.class);
-        when(plugin.worldPolicies()).thenReturn(policies);
-        when(plugin.language()).thenReturn(mock(RiftLocalization.class));
+        when(plugin.runtime().worldPolicies()).thenReturn(policies);
+        when(plugin.runtime().language()).thenReturn(mock(RiftLocalization.class));
         RiftPolicyCommands commands = new RiftPolicyCommands(plugin);
         CommandSender sender = mock(CommandSender.class);
         commands.playerLimit("example", 5, sender);
@@ -374,11 +378,12 @@ final class RiftCommandContractTest {
 
     private RiftCommandService commandService() {
         Rift plugin = mock(Rift.class);
+        when(plugin.runtime()).thenReturn(mock(RiftRuntime.class));
         when(plugin.getLogger()).thenReturn(Logger.getLogger(RiftCommandContractTest.class.getName()));
         RiftLocalization language = new RiftLocalization(plugin, () -> new RiftConfig().normalize(),
                 temporaryDirectory.resolve("languages").toFile());
         assertThat(language.loadInitial()).isTrue();
-        when(plugin.language()).thenReturn(language);
+        when(plugin.runtime().language()).thenReturn(language);
         return new RiftCommandService(plugin);
     }
 }

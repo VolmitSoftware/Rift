@@ -150,7 +150,7 @@ public final class RiftConfigManager {
                 requiredFile,
                 new RiftConfigIo(logger, requiredFile.getParentFile()),
                 logger,
-                requiredPlugin::configurationInstalled
+                installed -> requiredPlugin.runtime().configurationInstalled(installed)
         );
     }
 

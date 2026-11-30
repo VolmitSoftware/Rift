@@ -22,7 +22,7 @@ public final class RiftPolicyCommands {
 
     public RiftPolicyCommands(Rift plugin) {
         this.plugin = plugin;
-        this.policies = plugin.worldPolicies();
+        this.policies = plugin.runtime().worldPolicies();
     }
 
     @Director(name = "show", description = "Show the active policy profile for a managed world", descriptionKey = "rift.command.policy_show")
@@ -44,9 +44,9 @@ public final class RiftPolicyCommands {
             return;
         }
         if (sender instanceof Player player) {
-            plugin.policyMenu().open(player, name);
+            plugin.runtime().policyMenu().open(player, name);
         } else {
-            plugin.language().send(sender, RiftMessages.PLAYER_ONLY);
+            plugin.runtime().language().send(sender, RiftMessages.PLAYER_ONLY);
         }
     }
 
@@ -174,7 +174,7 @@ public final class RiftPolicyCommands {
             @Param(name = "sender", description = "Command sender", descriptionKey = "rift.parameter.sender", contextual = true) CommandSender sender
     ) {
         if (!(sender instanceof Player player)) {
-            plugin.language().send(sender, RiftMessages.PLAYER_ONLY);
+            plugin.runtime().language().send(sender, RiftMessages.PLAYER_ONLY);
             return;
         }
         run(sender, name, RiftMessages.LABEL_POLICY_CUSTOM_SPAWN, () -> policies.setSpawn(sender, name, player));
@@ -277,8 +277,8 @@ public final class RiftPolicyCommands {
         try {
             action.run();
         } catch (RuntimeException exception) {
-            plugin.language().send(sender, RiftMessages.OPERATION_FAILED, MessageArgs.builder()
-                    .untrusted("operation", plugin.language().text(sender, operation).plain())
+            plugin.runtime().language().send(sender, RiftMessages.OPERATION_FAILED, MessageArgs.builder()
+                    .untrusted("operation", plugin.runtime().language().text(sender, operation).plain())
                     .untrusted("world", world)
                     .untrusted("reason", exception.getMessage())
                     .build());
@@ -289,7 +289,7 @@ public final class RiftPolicyCommands {
         if (sender.hasPermission("rift.policy") || sender.hasPermission("rift.admin")) {
             return true;
         }
-        plugin.language().send(sender, RiftMessages.PERMISSION_DENIED, MessageArgs.builder()
+        plugin.runtime().language().send(sender, RiftMessages.PERMISSION_DENIED, MessageArgs.builder()
                 .untrusted("permission", "rift.policy")
                 .build());
         return false;
@@ -321,7 +321,7 @@ public final class RiftPolicyCommands {
         protected Set<String> values() {
             Set<String> values = new LinkedHashSet<>();
             values.add("default");
-            for (WorldProfile profile : Rift.get().profiles().all()) {
+            for (WorldProfile profile : Rift.get().runtime().profiles().all()) {
                 values.add(profile.getName());
             }
             return values;

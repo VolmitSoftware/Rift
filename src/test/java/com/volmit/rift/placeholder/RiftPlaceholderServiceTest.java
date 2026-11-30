@@ -34,15 +34,15 @@ final class RiftPlaceholderServiceTest {
 
             assertThat(service.isRegistered()).isFalse();
             assertThat(expansions.constructed()).isEmpty();
-            verify(plugin, never()).worldInventory();
-            verify(plugin, never()).lifecycle();
+            verify(plugin.runtime(), never()).worldInventory();
+            verify(plugin.runtime(), never()).lifecycle();
         }
     }
 
     @Test
     void dependencyDisableDetachesAndReenableRegistersAgain() {
         Rift plugin = plugin(true);
-        when(plugin.worldInventory().snapshots()).thenReturn(List.of());
+        when(plugin.runtime().worldInventory().snapshots()).thenReturn(List.of());
         when(plugin.getServer().getOnlinePlayers()).thenReturn(List.of());
         SchedulerUtils.TaskHandle task = mock(SchedulerUtils.TaskHandle.class);
         Plugin dependency = mock(Plugin.class);
@@ -86,7 +86,7 @@ final class RiftPlaceholderServiceTest {
 
             assertThat(service.isRegistered()).isFalse();
             assertThat(expansions.constructed()).hasSize(1);
-            verify(plugin, never()).worldInventory();
+            verify(plugin.runtime(), never()).worldInventory();
         }
     }
 

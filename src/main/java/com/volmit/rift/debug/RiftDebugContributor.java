@@ -60,16 +60,16 @@ public final class RiftDebugContributor implements DebugDumpContributor {
         plugins.sort(Comparator.comparing(RiftDebugSnapshot.PluginState::name, String.CASE_INSENSITIVE_ORDER));
 
         List<RiftDebugSnapshot.WorldState> worlds = new ArrayList<>();
-        for (WorldSnapshot world : plugin.worldInventory().snapshots()) {
-            Optional<WorldProfile> profile = plugin.profiles().find(world.name());
-            World loadedWorld = RiftWorldIdentity.findLoaded(world.name(), plugin.profiles());
+        for (WorldSnapshot world : plugin.runtime().worldInventory().snapshots()) {
+            Optional<WorldProfile> profile = plugin.runtime().profiles().find(world.name());
+            World loadedWorld = RiftWorldIdentity.findLoaded(world.name(), plugin.runtime().profiles());
             Path detectedDirectory = loadedWorld == null
-                    ? plugin.worldInventory().discoveredDirectory(world.name()).orElse(null)
+                    ? plugin.runtime().worldInventory().discoveredDirectory(world.name()).orElse(null)
                     : loadedWorld.getWorldPath().toAbsolutePath().normalize();
             if (detectedDirectory == null && profile.isPresent() && !profile.get().getDirectory().isBlank()) {
-                detectedDirectory = plugin.paths().worldContainer().resolve(profile.get().getDirectory()).normalize();
+                detectedDirectory = plugin.runtime().paths().worldContainer().resolve(profile.get().getDirectory()).normalize();
             }
-            String detectedRelative = relativeWorldDirectory(detectedDirectory, plugin.paths().worldContainer());
+            String detectedRelative = relativeWorldDirectory(detectedDirectory, plugin.runtime().paths().worldContainer());
             worlds.add(new RiftDebugSnapshot.WorldState(
                     world.name(), world.loaded(), world.managed(), world.presentOnDisk(), world.autoLoad(),
                     world.protectedWorld(),
@@ -99,12 +99,12 @@ public final class RiftDebugContributor implements DebugDumpContributor {
                     profile.map(WorldProfile::getAccessDeniedMessage).orElse(""),
                     profile.map(WorldProfile::getRespawnWorld).orElse(""),
                     profile.map(WorldProfile::getTags).orElse(List.of()),
-                    plugin.lifecycle().isBusy(world.name())
+                    plugin.runtime().lifecycle().isBusy(world.name())
             ));
         }
 
         List<RiftDebugSnapshot.TrashState> quarantine = new ArrayList<>();
-        for (TrashEntry entry : plugin.trash().all()) {
+        for (TrashEntry entry : plugin.runtime().trash().all()) {
             quarantine.add(new RiftDebugSnapshot.TrashState(entry.getId(), entry.getWorldName(), entry.deletedAt()));
         }
 
@@ -112,8 +112,8 @@ public final class RiftDebugContributor implements DebugDumpContributor {
         for (World world : Bukkit.getWorlds()) {
             worldsByEnvironment.merge(world.getEnvironment().name(), 1, Integer::sum);
         }
-        RiftHotloadService.Status hotReload = plugin.hotload().status();
-        Optional<LanguageUpstreamSync.Status> languageStatus = plugin.language().upstreamStatus();
+        RiftHotloadService.Status hotReload = plugin.runtime().hotload().status();
+        Optional<LanguageUpstreamSync.Status> languageStatus = plugin.runtime().language().upstreamStatus();
 
         return new RiftDebugSnapshot(
                 Instant.now(),
@@ -133,13 +133,13 @@ public final class RiftDebugContributor implements DebugDumpContributor {
                 Bukkit.hasWhitelist(),
                 Bukkit.getSpawnRadius(),
                 Bukkit.getIdleTimeout(),
-                plugin.capabilities().isFolia() ? -1 : Bukkit.getScheduler().getPendingTasks().size(),
+                plugin.runtime().capabilities().isFolia() ? -1 : Bukkit.getScheduler().getPendingTasks().size(),
                 Bukkit.getWorlds().size(),
                 Map.copyOf(worldsByEnvironment),
                 tickRates(),
                 averageTickMillis(),
-                plugin.capabilities().isFolia() ? "Folia" : "Paper",
-                plugin.capabilities().supportsDynamicWorldLifecycle(),
+                plugin.runtime().capabilities().isFolia() ? "Folia" : "Paper",
+                plugin.runtime().capabilities().supportsDynamicWorldLifecycle(),
                 new RiftDebugSnapshot.HotReloadState(
                         hotReload.running(),
                         hotReload.generation(),
@@ -150,31 +150,31 @@ public final class RiftDebugContributor implements DebugDumpContributor {
                         hotReload.lastSuccessfulPollEpochMillis(),
                         hotReload.lastFailure()
                 ),
-                plugin.metrics().isRunning(),
-                plugin.placeholders().isRegistered(),
-                Files.isWritable(plugin.paths().worldContainer()),
-                plugin.language().activeLocale(),
-                dataRelative(plugin.language().file().toPath()),
-                plugin.language().availableLocales(),
-                plugin.language().sourceDescription(),
+                plugin.runtime().metrics().isRunning(),
+                plugin.runtime().placeholders().isRegistered(),
+                Files.isWritable(plugin.runtime().paths().worldContainer()),
+                plugin.runtime().language().activeLocale(),
+                dataRelative(plugin.runtime().language().file().toPath()),
+                plugin.runtime().language().availableLocales(),
+                plugin.runtime().language().sourceDescription(),
                 languageStatus.flatMap(LanguageUpstreamSync.Status::revision).orElse("not checked"),
                 languageStatus.map(LanguageUpstreamSync.Status::checkedMillis).orElse(0L),
                 languageLastError(languageStatus),
-                plugin.profiles().all().size(),
-                plugin.worldInventory().discoverWorldDirectories().size(),
+                plugin.runtime().profiles().all().size(),
+                plugin.runtime().worldInventory().discoverWorldDirectories().size(),
                 "shared debug command",
-                plugin.config().get(),
+                plugin.runtime().config().get(),
                 List.copyOf(plugins),
                 List.copyOf(worlds),
                 List.copyOf(quarantine),
                 plugin.getDataFolder().toPath().toAbsolutePath().normalize(),
-                plugin.paths().worldContainer(),
+                plugin.runtime().paths().worldContainer(),
                 codeSource()
         );
     }
 
     private String languageLastError(Optional<LanguageUpstreamSync.Status> status) {
-        Optional<Throwable> failure = plugin.language().sourceFailure();
+        Optional<Throwable> failure = plugin.runtime().language().sourceFailure();
         if (failure.isPresent()) {
             return failure.get().getClass().getSimpleName() + ": "
                     + Objects.toString(failure.get().getMessage(), "no message");

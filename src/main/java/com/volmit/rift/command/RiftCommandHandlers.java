@@ -21,7 +21,7 @@ public final class RiftCommandHandlers {
         @Override
         protected Set<String> values() {
             Set<String> values = new LinkedHashSet<>();
-            for (WorldProfile profile : Rift.get().profiles().all()) {
+            for (WorldProfile profile : Rift.get().runtime().profiles().all()) {
                 values.add(profile.getName());
             }
             return values;
@@ -32,7 +32,7 @@ public final class RiftCommandHandlers {
         @Override
         protected Set<String> values() {
             Set<String> values = new LinkedHashSet<>();
-            for (WorldSnapshot snapshot : Rift.get().worldInventory().snapshots()) {
+            for (WorldSnapshot snapshot : Rift.get().runtime().worldInventory().snapshots()) {
                 values.add(snapshot.name());
             }
             return values;
@@ -43,7 +43,7 @@ public final class RiftCommandHandlers {
         @Override
         protected Set<String> values() {
             Set<String> values = new LinkedHashSet<>();
-            for (WorldSnapshot snapshot : Rift.get().worldInventory().snapshots()) {
+            for (WorldSnapshot snapshot : Rift.get().runtime().worldInventory().snapshots()) {
                 if (snapshot.loaded()) {
                     values.add(snapshot.name());
                 }
@@ -57,7 +57,7 @@ public final class RiftCommandHandlers {
         protected Set<String> values() {
             Set<String> values = new LinkedHashSet<>();
             values.add("all");
-            for (WorldProfile profile : Rift.get().profiles().all()) {
+            for (WorldProfile profile : Rift.get().runtime().profiles().all()) {
                 values.addAll(profile.getTags());
             }
             return values;
@@ -68,7 +68,7 @@ public final class RiftCommandHandlers {
         @Override
         protected Set<String> values() {
             Set<String> values = new LinkedHashSet<>();
-            for (TrashEntry entry : Rift.get().trash().all()) {
+            for (TrashEntry entry : Rift.get().runtime().trash().all()) {
                 values.add(entry.getId());
             }
             return values;
@@ -78,7 +78,7 @@ public final class RiftCommandHandlers {
     public static final class Generator extends StringHandler {
         @Override
         protected Set<String> values() {
-            return new LinkedHashSet<>(Rift.get().lifecycle().configuredGenerators());
+            return new LinkedHashSet<>(Rift.get().runtime().lifecycle().configuredGenerators());
         }
     }
 

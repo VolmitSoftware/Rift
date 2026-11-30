@@ -60,12 +60,12 @@ public final class RiftWorldPolicyMenu implements Listener {
 
     public RiftWorldPolicyMenu(Rift plugin) {
         this.plugin = plugin;
-        policies = plugin.worldPolicies();
+        policies = plugin.runtime().worldPolicies();
     }
 
     public void open(Player player, String name) {
         FoliaScheduler.runEntity(plugin, player, () -> {
-            plugin.configMenu().cancelPrompt(player.getUniqueId());
+            plugin.runtime().configMenu().cancelPrompt(player.getUniqueId());
             drafts.remove(player.getUniqueId());
             spawnBaselines.remove(player.getUniqueId());
             show(player, new Page(name.equalsIgnoreCase("all") ? "" : name, View.ROOT, 0));
@@ -129,7 +129,7 @@ public final class RiftWorldPolicyMenu implements Listener {
                 return;
             }
             if (value.equalsIgnoreCase("cancel")) {
-                plugin.language().send(player, RiftMessages.GUI_PROMPT_CANCELLED);
+                plugin.runtime().language().send(player, RiftMessages.GUI_PROMPT_CANCELLED);
                 show(player, prompt.page());
             } else {
                 save(player, prompt.page(), () -> {
@@ -164,7 +164,7 @@ public final class RiftWorldPolicyMenu implements Listener {
         }
         cancelPrompt(player.getUniqueId());
         player.closeInventory();
-        plugin.language().send(player, RiftMessages.PERMISSION_DENIED,
+        plugin.runtime().language().send(player, RiftMessages.PERMISSION_DENIED,
                 MessageArgs.builder().untrusted("permission", "rift.policy").build());
         return false;
     }
@@ -192,7 +192,7 @@ public final class RiftWorldPolicyMenu implements Listener {
             }
             if (failure != null) {
                 plugin.getLogger().log(Level.WARNING, "Unable to inspect game rules for " + page.world(), failure);
-                plugin.language().send(player, RiftMessages.CONFIG_SAVE_FAILED);
+                plugin.runtime().language().send(player, RiftMessages.CONFIG_SAVE_FAILED);
                 return;
             }
             LanguageAudience.run(player.getUniqueId(), () -> render(player, page, values));
@@ -210,10 +210,10 @@ public final class RiftWorldPolicyMenu implements Listener {
             }
             if (failure != null) {
                 plugin.getLogger().log(Level.WARNING, "Unable to inspect spawn for " + page.world(), failure);
-                plugin.language().send(player, RiftMessages.CONFIG_SAVE_FAILED);
+                plugin.runtime().language().send(player, RiftMessages.CONFIG_SAVE_FAILED);
                 return;
             }
-            WorldProfile profile = plugin.profiles().find(page.world()).orElse(null);
+            WorldProfile profile = plugin.runtime().profiles().find(page.world()).orElse(null);
             if (profile == null) {
                 show(player, new Page("", View.ROOT, 0));
                 return;
@@ -227,9 +227,9 @@ public final class RiftWorldPolicyMenu implements Listener {
     }
 
     private void render(Player player, Page page, GameRuleSnapshot effectiveRules) {
-        WorldProfile profile = page.world().isEmpty() ? null : plugin.profiles().find(page.world()).orElse(null);
+        WorldProfile profile = page.world().isEmpty() ? null : plugin.runtime().profiles().find(page.world()).orElse(null);
         if (!page.world().isEmpty() && profile == null) {
-            plugin.language().send(player, RiftMessages.UNKNOWN_WORLD,
+            plugin.runtime().language().send(player, RiftMessages.UNKNOWN_WORLD,
                     MessageArgs.builder().untrusted("world", page.world()).build());
             show(player, new Page("", View.ROOT, 0));
             return;
@@ -243,7 +243,7 @@ public final class RiftWorldPolicyMenu implements Listener {
         }
         button(holder, 45, Material.ARROW, text(RiftMessages.GUI_BACK), List.of(), (target, right) -> {
             if (page.world().isEmpty()) {
-                plugin.configMenu().open(target);
+                plugin.runtime().configMenu().open(target);
             } else {
                 show(target, new Page(page.view() == View.ROOT ? "" : page.world(), View.ROOT, 0));
             }
@@ -273,7 +273,7 @@ public final class RiftWorldPolicyMenu implements Listener {
     }
 
     private void worlds(Holder holder, Page page, WorldProfile profile) {
-        List<WorldProfile> worlds = new ArrayList<>(plugin.profiles().all());
+        List<WorldProfile> worlds = new ArrayList<>(plugin.runtime().profiles().all());
         worlds.sort(Comparator.comparing(WorldProfile::getName, String.CASE_INSENSITIVE_ORDER));
         String selected = profile == null ? "" : destination(profile, page.view());
         if (profile != null) {
@@ -458,7 +458,7 @@ public final class RiftWorldPolicyMenu implements Listener {
                 (target, click) -> save(target, page, () -> applySpawn(target, draft)));
         button(holder, 32, Material.COMPASS, text(RiftMessages.GUI_POLICY_HERE), List.of(text(RiftMessages.GUI_POLICY_SPAWN)),
                 (target, click) -> {
-                    String logical = RiftWorldIdentity.logicalName(target.getWorld(), plugin.profiles());
+                    String logical = RiftWorldIdentity.logicalName(target.getWorld(), plugin.runtime().profiles());
                     if (!logical.equalsIgnoreCase(page.world())) {
                         save(target, page, () -> policies.setSpawn(target, page.world(), target));
                         return;
@@ -528,16 +528,16 @@ public final class RiftWorldPolicyMenu implements Listener {
         sessions.put(player.getUniqueId(), id);
         prompts.put(player.getUniqueId(), prompt);
         player.closeInventory();
-        plugin.language().send(player, RiftMessages.GUI_PROMPT, MessageArgs.builder().untrusted("setting", label).build());
-        plugin.language().send(player, RiftMessages.GUI_PROMPT_CANCEL);
+        plugin.runtime().language().send(player, RiftMessages.GUI_PROMPT, MessageArgs.builder().untrusted("setting", label).build());
+        plugin.runtime().language().send(player, RiftMessages.GUI_PROMPT_CANCEL);
         if (!FoliaScheduler.runEntity(plugin, player, () -> {
             if (prompts.remove(player.getUniqueId(), prompt)) {
-                plugin.language().send(player, RiftMessages.GUI_PROMPT_TIMEOUT);
+                plugin.runtime().language().send(player, RiftMessages.GUI_PROMPT_TIMEOUT);
                 show(player, page);
             }
         }, 1200L, () -> cancelPrompt(player.getUniqueId()))) {
             cancelPrompt(player.getUniqueId());
-            plugin.language().send(player, RiftMessages.GUI_PROMPT_CANCELLED);
+            plugin.runtime().language().send(player, RiftMessages.GUI_PROMPT_CANCELLED);
         }
     }
 
@@ -556,7 +556,7 @@ public final class RiftWorldPolicyMenu implements Listener {
             }));
         } catch (RuntimeException exception) {
             plugin.getLogger().log(Level.WARNING, "Invalid policy input for " + page.world(), exception);
-            plugin.language().send(player, RiftMessages.GUI_SETTING_FAILED, MessageArgs.builder()
+            plugin.runtime().language().send(player, RiftMessages.GUI_SETTING_FAILED, MessageArgs.builder()
                     .untrusted("setting", page.world()).untrusted("reason", exception.getMessage()).build());
             show(player, page);
         }
@@ -617,11 +617,11 @@ public final class RiftWorldPolicyMenu implements Listener {
     }
 
     private String valueLine(TextKey key, String value) {
-        return plugin.language().text(key, MessageArgs.builder().untrusted("value", value).build()).legacy();
+        return plugin.runtime().language().text(key, MessageArgs.builder().untrusted("value", value).build()).legacy();
     }
 
     private String numberHint(double step) {
-        return plugin.language().text(RiftMessages.GUI_POLICY_NUMBER, MessageArgs.builder().untrusted("step", number(step)).build()).legacy();
+        return plugin.runtime().language().text(RiftMessages.GUI_POLICY_NUMBER, MessageArgs.builder().untrusted("step", number(step)).build()).legacy();
     }
 
     private String emptyDefault(String value) {
@@ -633,7 +633,7 @@ public final class RiftWorldPolicyMenu implements Listener {
     }
 
     private String text(TextKey key) {
-        return plugin.language().text(key).legacy();
+        return plugin.runtime().language().text(key).legacy();
     }
 
     private void button(Holder holder, int slot, Material material, String title, List<String> lore,

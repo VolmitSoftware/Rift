@@ -18,12 +18,12 @@ public final class RiftDebugCommands {
     @Director(name = "version", description = "Show the Rift version", descriptionKey = "rift.command.version")
     public void version(@Param(name = "sender", contextual = true) CommandSender sender) {
         if (!sender.hasPermission("rift.command") && !sender.hasPermission("rift.admin")) {
-            plugin.language().send(sender, RiftMessages.PERMISSION_DENIED, MessageArgs.builder()
+            plugin.runtime().language().send(sender, RiftMessages.PERMISSION_DENIED, MessageArgs.builder()
                     .untrusted("permission", "rift.command")
                     .build());
             return;
         }
-        plugin.language().send(sender, RiftMessages.VERSION, MessageArgs.builder()
+        plugin.runtime().language().send(sender, RiftMessages.VERSION, MessageArgs.builder()
                 .untrusted("version", plugin.getDescription().getVersion())
                 .build());
     }
@@ -34,11 +34,11 @@ public final class RiftDebugCommands {
             @Param(name = "sender", contextual = true) CommandSender sender
     ) {
         if (!sender.hasPermission("rift.debug") && !sender.hasPermission("rift.admin")) {
-            plugin.language().send(sender, RiftMessages.PERMISSION_DENIED, MessageArgs.builder()
+            plugin.runtime().language().send(sender, RiftMessages.PERMISSION_DENIED, MessageArgs.builder()
                     .untrusted("permission", "rift.debug")
                     .build());
             return;
         }
-        plugin.debugDump().request(sender, upload);
+        plugin.runtime().debugDump().request(sender, upload);
     }
 }

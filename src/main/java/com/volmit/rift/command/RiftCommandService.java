@@ -53,7 +53,7 @@ public final class RiftCommandService implements CommandExecutor, TabCompleter {
                 new RiftCommands(plugin),
                 DirectorEngineOptions.builder()
                         .contexts(contexts())
-                        .textResolver(plugin.language().directorResolver())
+                        .textResolver(plugin.runtime().language().directorResolver())
                         .build()
         );
     }
@@ -81,17 +81,17 @@ public final class RiftCommandService implements CommandExecutor, TabCompleter {
         DirectorRoute route = route(sender, label, args);
         List<String> required = requiredPermissions(route.path());
         if (!holdsAny(sender, required)) {
-            plugin.language().send(sender, RiftMessages.PERMISSION_DENIED, MessageArgs.builder()
+            plugin.runtime().language().send(sender, RiftMessages.PERMISSION_DENIED, MessageArgs.builder()
                     .untrusted("permission", required.getFirst())
                     .build());
             return true;
         }
         if (language(route)) {
-            return plugin.languageSwitcher().command(sender, route.remainingArgs().toArray(String[]::new));
+            return plugin.runtime().languageSwitcher().command(sender, route.remainingArgs().toArray(String[]::new));
         }
         Optional<DirectorMiniMenu.DirectorHelpPage> help = DirectorMiniMenu.resolveHelp(director, Arrays.asList(args));
         if (help.isPresent()) {
-            DirectorMiniMenu.deliver(sender, help.get(), THEME, plugin.language().directorResolver());
+            DirectorMiniMenu.deliver(sender, help.get(), THEME, plugin.runtime().language().directorResolver());
             return true;
         }
         try {
@@ -102,7 +102,7 @@ public final class RiftCommandService implements CommandExecutor, TabCompleter {
         } catch (Throwable exception) {
             plugin.getLogger().log(Level.SEVERE, "Rift command execution failed", exception);
         }
-        plugin.language().send(sender, RiftMessages.UNKNOWN_COMMAND);
+        plugin.runtime().language().send(sender, RiftMessages.UNKNOWN_COMMAND);
         return true;
     }
 
@@ -122,7 +122,7 @@ public final class RiftCommandService implements CommandExecutor, TabCompleter {
             if (language(route)) {
                 List<String> remaining = new ArrayList<>(route.remainingArgs());
                 remaining.add(args[args.length - 1]);
-                return plugin.languageSwitcher().complete(sender, remaining.toArray(String[]::new));
+                return plugin.runtime().languageSwitcher().complete(sender, remaining.toArray(String[]::new));
             }
             List<String> suggestions = director.tabComplete(invocation(sender, alias, args));
             if (route.invocable()) {
@@ -194,7 +194,7 @@ public final class RiftCommandService implements CommandExecutor, TabCompleter {
     }
 
     private DirectorInvocation invocation(CommandSender sender, String label, String[] args) {
-        return new DirectorInvocation(new BukkitDirectorSender(sender, plugin.language()), label, Arrays.asList(args));
+        return new DirectorInvocation(new BukkitDirectorSender(sender, plugin.runtime().language()), label, Arrays.asList(args));
     }
 
     private static DirectorContextRegistry contexts() {

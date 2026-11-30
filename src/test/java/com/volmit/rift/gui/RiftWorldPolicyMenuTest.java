@@ -2,6 +2,7 @@ package com.volmit.rift.gui;
 
 import art.arcane.volmlib.util.scheduling.FoliaScheduler;
 import com.volmit.rift.Rift;
+import com.volmit.rift.RiftRuntime;
 import com.volmit.rift.localization.RiftLocalization;
 import com.volmit.rift.storage.WorldProfile;
 import com.volmit.rift.world.WorldPolicyService;
@@ -132,13 +133,13 @@ final class RiftWorldPolicyMenuTest {
         choice.invoke(menu, player, "example", policyField("NATURAL_MONSTERS"), "DENY");
         choice.invoke(menu, player, "example", policyField("TRAVEL_ENTRY"), "DENY");
         choice.invoke(menu, player, "example", policyField("TRAVEL_EXIT"), "ALLOW");
-        verify(plugin.worldPolicies()).setGameMode(player, "example", "CREATIVE");
-        verify(plugin.worldPolicies()).setFlight(player, "example", "ALLOW");
-        verify(plugin.worldPolicies()).setWeather(player, "example", "CLEAR");
-        verify(plugin.worldPolicies()).setNaturalAnimals(player, "example", "DENY");
-        verify(plugin.worldPolicies()).setNaturalMonsters(player, "example", "DENY");
-        verify(plugin.worldPolicies()).setTravelEntry(player, "example", "DENY");
-        verify(plugin.worldPolicies()).setTravelExit(player, "example", "ALLOW");
+        verify(plugin.runtime().worldPolicies()).setGameMode(player, "example", "CREATIVE");
+        verify(plugin.runtime().worldPolicies()).setFlight(player, "example", "ALLOW");
+        verify(plugin.runtime().worldPolicies()).setWeather(player, "example", "CLEAR");
+        verify(plugin.runtime().worldPolicies()).setNaturalAnimals(player, "example", "DENY");
+        verify(plugin.runtime().worldPolicies()).setNaturalMonsters(player, "example", "DENY");
+        verify(plugin.runtime().worldPolicies()).setTravelEntry(player, "example", "DENY");
+        verify(plugin.runtime().worldPolicies()).setTravelExit(player, "example", "ALLOW");
     }
 
     @Test
@@ -151,13 +152,13 @@ final class RiftWorldPolicyMenuTest {
         for (String name : List.of("GAME_MODE", "FLIGHT", "WEATHER", "NATURAL_ANIMALS", "NATURAL_MONSTERS", "TRAVEL_ENTRY", "TRAVEL_EXIT")) {
             reset.invoke(menu, player, "example", policyField(name));
         }
-        verify(plugin.worldPolicies()).setGameMode(player, "example", "INHERIT");
-        verify(plugin.worldPolicies()).setFlight(player, "example", "INHERIT");
-        verify(plugin.worldPolicies()).setWeather(player, "example", "INHERIT");
-        verify(plugin.worldPolicies()).setNaturalAnimals(player, "example", "INHERIT");
-        verify(plugin.worldPolicies()).setNaturalMonsters(player, "example", "INHERIT");
-        verify(plugin.worldPolicies()).setTravelEntry(player, "example", "INHERIT");
-        verify(plugin.worldPolicies()).setTravelExit(player, "example", "INHERIT");
+        verify(plugin.runtime().worldPolicies()).setGameMode(player, "example", "INHERIT");
+        verify(plugin.runtime().worldPolicies()).setFlight(player, "example", "INHERIT");
+        verify(plugin.runtime().worldPolicies()).setWeather(player, "example", "INHERIT");
+        verify(plugin.runtime().worldPolicies()).setNaturalAnimals(player, "example", "INHERIT");
+        verify(plugin.runtime().worldPolicies()).setNaturalMonsters(player, "example", "INHERIT");
+        verify(plugin.runtime().worldPolicies()).setTravelEntry(player, "example", "INHERIT");
+        verify(plugin.runtime().worldPolicies()).setTravelExit(player, "example", "INHERIT");
     }
 
     @Test
@@ -165,7 +166,7 @@ final class RiftWorldPolicyMenuTest {
         Rift plugin = plugin();
         Player player = player();
         when(player.hasPermission("rift.policy")).thenReturn(true);
-        when(plugin.worldPolicies().adjustPlayerLimit(eq(player), eq("example"), anyLong(), anyBoolean()))
+        when(plugin.runtime().worldPolicies().adjustPlayerLimit(eq(player), eq("example"), anyLong(), anyBoolean()))
                 .thenReturn(new CompletableFuture<>());
         RiftWorldPolicyMenu menu = new RiftWorldPolicyMenu(plugin);
         Method click = RiftWorldPolicyMenu.class.getDeclaredMethod("fieldClick", Player.class, nested("Page"), nested("Field"), ClickType.class);
@@ -173,11 +174,11 @@ final class RiftWorldPolicyMenuTest {
         for (ClickType type : List.of(ClickType.LEFT, ClickType.RIGHT, ClickType.SHIFT_LEFT, ClickType.SHIFT_RIGHT, ClickType.DROP)) {
             click.invoke(menu, player, page(), policyField("PLAYER_LIMIT"), type);
         }
-        verify(plugin.worldPolicies()).adjustPlayerLimit(player, "example", 1L, false);
-        verify(plugin.worldPolicies()).adjustPlayerLimit(player, "example", -1L, false);
-        verify(plugin.worldPolicies()).adjustPlayerLimit(player, "example", 10L, false);
-        verify(plugin.worldPolicies()).adjustPlayerLimit(player, "example", -10L, false);
-        verify(plugin.worldPolicies()).adjustPlayerLimit(player, "example", 0L, true);
+        verify(plugin.runtime().worldPolicies()).adjustPlayerLimit(player, "example", 1L, false);
+        verify(plugin.runtime().worldPolicies()).adjustPlayerLimit(player, "example", -1L, false);
+        verify(plugin.runtime().worldPolicies()).adjustPlayerLimit(player, "example", 10L, false);
+        verify(plugin.runtime().worldPolicies()).adjustPlayerLimit(player, "example", -10L, false);
+        verify(plugin.runtime().worldPolicies()).adjustPlayerLimit(player, "example", 0L, true);
         assertThat(map(menu, "prompts")).isEmpty();
     }
 
@@ -200,10 +201,10 @@ final class RiftWorldPolicyMenuTest {
             select.invoke(menu, player, constructor.newInstance("example", view, 0), "lobby");
             reset.invoke(menu, player, "example", policyField(name));
         }
-        verify(plugin.worldPolicies()).setFirstJoin(player, "example", "lobby");
-        verify(plugin.worldPolicies()).setLogin(player, "example", "lobby");
-        verify(plugin.worldPolicies()).setFirstJoin(player, "example", "default");
-        verify(plugin.worldPolicies()).setLogin(player, "example", "default");
+        verify(plugin.runtime().worldPolicies()).setFirstJoin(player, "example", "lobby");
+        verify(plugin.runtime().worldPolicies()).setLogin(player, "example", "lobby");
+        verify(plugin.runtime().worldPolicies()).setFirstJoin(player, "example", "default");
+        verify(plugin.runtime().worldPolicies()).setLogin(player, "example", "default");
     }
 
     @Test
@@ -301,7 +302,7 @@ final class RiftWorldPolicyMenuTest {
         when(view.getTopInventory()).thenReturn(previous);
         when(player.getOpenInventory()).thenReturn(view);
         CompletableFuture<GameRuleSnapshot> inspected = new CompletableFuture<>();
-        when(plugin.worldPolicies().gameRuleValues("example")).thenReturn(inspected);
+        when(plugin.runtime().worldPolicies().gameRuleValues("example")).thenReturn(inspected);
         RiftWorldPolicyMenu menu = new RiftWorldPolicyMenu(plugin);
         ArrayDeque<Runnable> callbacks = new ArrayDeque<>();
         try (MockedStatic<FoliaScheduler> scheduler = mockStatic(FoliaScheduler.class)) {
@@ -339,8 +340,9 @@ final class RiftWorldPolicyMenuTest {
 
     private static Rift plugin() {
         Rift plugin = mock(Rift.class);
-        when(plugin.worldPolicies()).thenReturn(mock(WorldPolicyService.class));
-        when(plugin.language()).thenReturn(mock(RiftLocalization.class));
+        when(plugin.runtime()).thenReturn(mock(RiftRuntime.class));
+        when(plugin.runtime().worldPolicies()).thenReturn(mock(WorldPolicyService.class));
+        when(plugin.runtime().language()).thenReturn(mock(RiftLocalization.class));
         return plugin;
     }
 

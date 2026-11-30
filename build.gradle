@@ -1,3 +1,4 @@
+import art.arcane.volmit.packaging.PackedJar
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.api.tasks.WriteProperties
 import org.gradle.api.attributes.Usage
@@ -382,8 +383,8 @@ tasks.register('stageBuild', Copy) {
     description = 'Verifies and stages Rift.jar in the local BUILDS output directory.'
     outputs.upToDateWhen { false }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    dependsOn(tasks.named('check'), tasks.named('shadowJar'))
-    from(tasks.named('shadowJar').flatMap { it.archiveFile })
+    dependsOn(tasks.named('check'), tasks.named('packedJar'))
+    from(tasks.named('packedJar', PackedJar).flatMap { PackedJar archive -> archive.outputJar })
     into(buildsDirectory)
     rename { String ignored -> 'Rift.jar' }
 }
@@ -397,9 +398,9 @@ tasks.register('buildSwiftSwamp') {
 pluginPackaging {
     artifacts {
         create('distribution') {
-            stripDirectories = true
-            stripLocalVariables = true
-            taskName = 'shadowJar'
+            packed = true
+            packedCompactPayload = true
+            packedMaximumBootstrapClasses = 84
             maximumBytes = 2000000
             prunePrefixes = ['com/volmit/rift/libs/volmlib/']
             requiredEntries = [

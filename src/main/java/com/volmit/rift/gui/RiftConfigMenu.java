@@ -77,7 +77,7 @@ public final class RiftConfigMenu implements Listener {
     public void open(Player player) {
         if (!FoliaScheduler.runEntity(plugin, player,
                 () -> {
-                    plugin.policyMenu().cancelPrompt(player.getUniqueId());
+                    plugin.runtime().policyMenu().cancelPrompt(player.getUniqueId());
                     LanguageAudience.run(player.getUniqueId(), () -> openRootOwned(player));
                 })) {
             language.send(player, RiftMessages.CONFIG_SAVE_FAILED);
@@ -125,13 +125,13 @@ public final class RiftConfigMenu implements Listener {
         }
         if (holder.category() == null) {
             if (slot == 31) {
-                plugin.policyMenu().open(player, "all");
+                plugin.runtime().policyMenu().open(player, "all");
                 return;
             }
             Category category = categoryAt(slot);
             if (category != null) {
                 if (category == Category.LANGUAGES) {
-                    plugin.languageSwitcher().openEditor(player, returning -> LanguageAudience.run(
+                    plugin.runtime().languageSwitcher().openEditor(player, returning -> LanguageAudience.run(
                             returning.getUniqueId(), () -> openRootOwned(returning)));
                 } else {
                     openCategoryOwned(player, category);
@@ -241,7 +241,7 @@ public final class RiftConfigMenu implements Listener {
         RiftConfig current = config.get();
         if (setting.kind() == SettingKind.LOCALE) {
             player.closeInventory();
-            plugin.languageSwitcher().command(player, new String[]{"server"});
+            plugin.runtime().languageSwitcher().command(player, new String[]{"server"});
             return;
         }
         if (setting.kind() == SettingKind.BOOLEAN) {
