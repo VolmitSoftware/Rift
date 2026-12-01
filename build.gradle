@@ -399,7 +399,6 @@ pluginPackaging {
     artifacts {
         create('distribution') {
             packed = true
-            packedCompactPayload = true
             packedMaximumBootstrapClasses = 84
             maximumBytes = 2000000
             prunePrefixes = ['com/volmit/rift/libs/volmlib/']
