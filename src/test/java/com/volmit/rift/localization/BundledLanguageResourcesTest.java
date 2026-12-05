@@ -104,7 +104,7 @@ final class BundledLanguageResourcesTest {
     @Test
     void everyRemoteLocaleIsCompleteValidAndMeaningfullyTranslated() throws Exception {
         MessageCatalog catalog = RiftMessages.catalog();
-        assertThat(catalog.keys()).hasSize(402);
+        assertThat(catalog.keys()).hasSize(472);
         Set<String> expectedPlaceholders = catalog.keys().stream()
                 .flatMap(key -> key.placeholders().stream())
                 .collect(Collectors.toSet());

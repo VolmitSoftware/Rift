@@ -496,6 +496,10 @@ public final class WorldPolicyService implements Listener {
         }, saved -> String.valueOf(enabled), false);
     }
 
+    public boolean moveOutOfUnloadingWorld(Player player, World unloading, Location preferred) {
+        return admissions.moveOutOfUnloadingWorld(player, unloading, preferred);
+    }
+
     public void forget(String worldName) {
         if (worldName == null) {
             return;
@@ -576,7 +580,7 @@ public final class WorldPolicyService implements Listener {
         Player player = event.getPlayer();
         Optional<WorldProfile> source = RiftWorldIdentity.profile(player.getWorld(), profiles);
         Location selected = event.getRespawnLocation();
-        if (source.isPresent() && !source.get().getRespawnWorld().isBlank()) {
+        if (!personalRespawn(event) && source.isPresent() && !source.get().getRespawnWorld().isBlank()) {
             World configured = RiftWorldIdentity.findLoaded(source.get().getRespawnWorld(), profiles);
             if (configured != null) {
                 selected = configured.getSpawnLocation();
@@ -587,6 +591,27 @@ public final class WorldPolicyService implements Listener {
             routed = SafeLanding.find(routed);
         }
         event.setRespawnLocation(routed);
+    }
+
+    /**
+     * True when the server picked the player's own bed, anchor, or spawn point instead of the world default.
+     * Those keep priority over a world's respawn setting, as in vanilla. A spawn point set by command has no
+     * block, so Paper flags it as neither; it is recognised by landing on the player's stored respawn block.
+     */
+    static boolean personalRespawn(PlayerRespawnEvent event) {
+        if (event.isBedSpawn() || event.isAnchorSpawn()) {
+            return true;
+        }
+        if (event.isMissingRespawnBlock()) {
+            return false;
+        }
+        Location own = event.getPlayer().getPotentialRespawnLocation();
+        Location selected = event.getRespawnLocation();
+        return own != null && own.getWorld() != null && selected.getWorld() != null
+                && own.getWorld().getUID().equals(selected.getWorld().getUID())
+                && own.getBlockX() == selected.getBlockX()
+                && own.getBlockY() == selected.getBlockY()
+                && own.getBlockZ() == selected.getBlockZ();
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

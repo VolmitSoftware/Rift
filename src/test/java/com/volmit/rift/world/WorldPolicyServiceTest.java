@@ -52,6 +52,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.doAnswer;
@@ -300,6 +301,54 @@ final class WorldPolicyServiceTest {
     }
 
     @Test
+    void respawnWorldReplacesTheDefaultWorldSpawn() {
+        try (Context context = context()) {
+            World lobby = context.addRespawnWorld();
+            PlayerRespawnEvent event = respawn(context, new Location(context.world, 0, 64, 0), false, false);
+
+            context.service.onRespawn(event);
+
+            verify(event).setRespawnLocation(argThat(location -> location.getWorld() == lobby));
+        }
+    }
+
+    @Test
+    void bedAndAnchorRespawnsKeepPriorityOverTheRespawnWorld() {
+        for (boolean bed : new boolean[] {true, false}) {
+            try (Context context = context()) {
+                context.addRespawnWorld();
+                Location home = new Location(context.world, 12, 70, -4);
+                PlayerRespawnEvent event = respawn(context, home, bed, !bed);
+
+                context.service.onRespawn(event);
+
+                verify(event).setRespawnLocation(home);
+            }
+        }
+    }
+
+    @Test
+    void commandSetSpawnPointsKeepPriorityButMissingBlocksDoNot() {
+        try (Context context = context()) {
+            World lobby = context.addRespawnWorld();
+            Location point = new Location(context.world, 6.5, -60, 6.5);
+            when(context.player.getPotentialRespawnLocation()).thenReturn(new Location(context.world, 6, -60, 6));
+            PlayerRespawnEvent kept = respawn(context, point, false, false);
+
+            context.service.onRespawn(kept);
+
+            verify(kept).setRespawnLocation(point);
+
+            PlayerRespawnEvent missing = respawn(context, new Location(context.world, 0, 64, 0), false, false);
+            when(missing.isMissingRespawnBlock()).thenReturn(true);
+
+            context.service.onRespawn(missing);
+
+            verify(missing).setRespawnLocation(argThat(location -> location.getWorld() == lobby));
+        }
+    }
+
+    @Test
     void applyingPolicyDefersPlayerPermissionChecksToEntityTasks() {
         try (Context context = context()) {
             when(context.world.getPlayers()).thenReturn(List.of(context.player));
@@ -320,6 +369,15 @@ final class WorldPolicyServiceTest {
     private static PlayerJoinEvent join(Player player) {
         PlayerJoinEvent event = mock(PlayerJoinEvent.class);
         when(event.getPlayer()).thenReturn(player);
+        return event;
+    }
+
+    private static PlayerRespawnEvent respawn(Context context, Location location, boolean bed, boolean anchor) {
+        PlayerRespawnEvent event = mock(PlayerRespawnEvent.class);
+        when(event.getPlayer()).thenReturn(context.player);
+        when(event.getRespawnLocation()).thenReturn(location);
+        when(event.isBedSpawn()).thenReturn(bed);
+        when(event.isAnchorSpawn()).thenReturn(anchor);
         return event;
     }
 
@@ -395,6 +453,25 @@ final class WorldPolicyServiceTest {
             when(profiles.find("lobby")).thenReturn(Optional.empty());
             bukkit.when(Bukkit::getWorlds).thenReturn(List.of(world, fallback));
             service.start();
+        }
+
+        private World addRespawnWorld() {
+            World lobby = mock(World.class);
+            when(lobby.getKey()).thenReturn(RiftWorldIdentity.key("lobby"));
+            when(lobby.getUID()).thenReturn(UUID.randomUUID());
+            when(lobby.getSpawnLocation()).thenReturn(new Location(lobby, 0.0D, 64.0D, 0.0D));
+            when(lobby.getChunkAtAsync(any(Location.class))).thenReturn(CompletableFuture.completedFuture(null));
+            WorldProfile lobbyProfile = new WorldProfile();
+            lobbyProfile.setName("lobby");
+            WorldProfile source = profile("INHERIT");
+            source.setRespawnWorld("lobby");
+            when(profiles.find("lobby")).thenReturn(Optional.of(lobbyProfile));
+            when(profiles.find("private")).thenReturn(Optional.of(source));
+            when(player.hasPermission("rift.private")).thenReturn(true);
+            bukkit.when(() -> Bukkit.getWorld(RiftWorldIdentity.key("lobby"))).thenReturn(lobby);
+            bukkit.when(Bukkit::getWorlds).thenReturn(List.of(world, lobby));
+            service.start();
+            return lobby;
         }
 
         private void drainEntityTasks() {

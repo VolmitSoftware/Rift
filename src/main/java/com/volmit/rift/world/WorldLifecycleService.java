@@ -26,6 +26,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
 import java.io.IOException;
+import java.nio.file.AccessDeniedException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -48,6 +49,8 @@ import java.util.function.Consumer;
 import java.util.logging.Level;
 
 public final class WorldLifecycleService {
+    private static final int MOVE_ATTEMPTS = 10;
+    private static final long MOVE_RETRY_MILLIS = 100L;
     private static final DateTimeFormatter TRASH_ID_TIME = DateTimeFormatter
             .ofPattern("yyyyMMdd'T'HHmmssSSS'Z'")
             .withZone(ZoneOffset.UTC);
@@ -142,7 +145,7 @@ public final class WorldLifecycleService {
             WorldType type
     ) {
         queueDynamic(sender, name, "create", () -> {
-            String validName = names.requireValid(name);
+            String validName = validName(name);
             if (RiftWorldIdentity.findAnyLoaded(validName) != null
                     || directories.exists(validName)
                     || profiles.find(validName).isPresent()) {
@@ -177,9 +180,9 @@ public final class WorldLifecycleService {
 
     public void importWorld(CommandSender sender, String name, String generator, boolean autoLoad) {
         queueDynamic(sender, name, "import", () -> {
-            String validName = names.requireValid(name);
+            String validName = validName(name);
             if (profiles.find(validName).isPresent()) {
-                throw new IOException("world is already managed");
+                throw new WorldOperationRefused("world is already managed");
             }
             requireGenerator(generator);
             World world = RiftWorldIdentity.findLoaded(validName, profiles);
@@ -211,9 +214,9 @@ public final class WorldLifecycleService {
 
     public void load(CommandSender sender, String name, String generator) {
         queueDynamic(sender, name, "load", () -> {
-            String validName = names.requireValid(name);
+            String validName = validName(name);
             if (RiftWorldIdentity.findLoaded(validName, profiles) != null) {
-                throw new IOException("world is already loaded");
+                throw new WorldOperationRefused("world is already loaded");
             }
             WorldProfile profile = profiles.find(validName).orElse(null);
             World world;
@@ -246,19 +249,28 @@ public final class WorldLifecycleService {
     }
 
     public void delete(CommandSender sender, String name) {
+        delete(sender, name, false);
+    }
+
+    /** The world browser confirms on its own screen, so it skips the repeat-the-command step. */
+    public void deleteConfirmed(CommandSender sender, String name) {
+        delete(sender, name, true);
+    }
+
+    private void delete(CommandSender sender, String name, boolean confirmed) {
         String validName;
         try {
-            validName = names.requireValid(name);
-        } catch (IllegalArgumentException exception) {
-            fail(sender, "delete", Objects.requireNonNullElse(name, ""), exception);
+            validName = validName(name);
+        } catch (WorldOperationRefused refused) {
+            fail(sender, "delete", Objects.requireNonNullElse(name, ""), refused);
             return;
         }
         RiftConfig current = config.get();
         if (!current.isAllowWorldDeletion()) {
-            fail(sender, "delete", validName, new IOException("world quarantine is disabled in config.toml"));
+            fail(sender, "delete", validName, new WorldOperationRefused("world quarantine is disabled in config.toml"));
             return;
         }
-        if (!confirmations.confirm(sender.getName(), validName, current.getDeleteConfirmationSeconds())) {
+        if (!confirmed && !confirmations.confirm(sender.getName(), validName, current.getDeleteConfirmationSeconds())) {
             language.send(sender, RiftMessages.DELETE_CONFIRM, MessageArgs.builder()
                     .untrusted("world", validName)
                     .untrusted("seconds", current.getDeleteConfirmationSeconds())
@@ -271,7 +283,7 @@ public final class WorldLifecycleService {
     public void restore(CommandSender sender, String id) {
         TrashEntry entry = trash.find(id).orElse(null);
         if (entry == null) {
-            fail(sender, "restore", Objects.requireNonNullElse(id, ""), new IOException("quarantine entry does not exist or is invalid"));
+            fail(sender, "restore", Objects.requireNonNullElse(id, ""), new WorldOperationRefused("quarantine entry does not exist or is invalid"));
             return;
         }
         queueDynamic(sender, entry.getWorldName(), "restore", () -> restore(sender, entry));
@@ -280,19 +292,19 @@ public final class WorldLifecycleService {
     public void unmanage(CommandSender sender, String name) {
         WorldProfile profile = profiles.find(name).orElse(null);
         if (profile == null) {
-            fail(sender, "unmanage", Objects.requireNonNullElse(name, ""), new IOException("world is not managed"));
+            fail(sender, "unmanage", Objects.requireNonNullElse(name, ""), new WorldOperationRefused("world is not managed"));
             return;
         }
         if (profile.isProtectedWorld()) {
-            fail(sender, "unmanage", profile.getName(), new IOException("world profile is protected from unmanage"));
+            fail(sender, "unmanage", profile.getName(), new WorldOperationRefused("world profile is protected from unmanage"));
             return;
         }
         boolean loaded = RiftWorldIdentity.findLoaded(profile) != null;
         queueIo(sender, profile.getName(), "unmanage", () -> {
             WorldProfile active = profiles.find(profile.getName())
-                    .orElseThrow(() -> new IOException("world is no longer managed"));
+                    .orElseThrow(() -> new WorldOperationRefused("world is no longer managed"));
             if (active.isProtectedWorld()) {
-                throw new IOException("world profile is protected from unmanage");
+                throw new WorldOperationRefused("world profile is protected from unmanage");
             }
             if (profiles.retire(active.getName()).isEmpty()) {
                 throw new IOException("managed profile file does not exist");
@@ -330,7 +342,7 @@ public final class WorldLifecycleService {
 
     public void setProtected(CommandSender sender, String name, boolean enabled) {
         if (!enabled && isPrimary(name)) {
-            fail(sender, "protect", name, new IOException("primary world protection cannot be disabled"));
+            fail(sender, "protect", name, new WorldOperationRefused("primary world protection cannot be disabled"));
             return;
         }
         updateProfile(sender, name, "protected", profile -> profile.setProtectedWorld(enabled), String.valueOf(enabled));
@@ -339,7 +351,7 @@ public final class WorldLifecycleService {
     public void teleport(CommandSender sender, Player player, String worldName) {
         World world = RiftWorldIdentity.findLoaded(worldName, profiles);
         if (world == null) {
-            fail(sender, "teleport", worldName, new IOException("world is not loaded"));
+            fail(sender, "teleport", worldName, new WorldOperationRefused("world is not loaded"));
             return;
         }
         String logicalName = RiftWorldIdentity.logicalName(world, profiles);
@@ -381,9 +393,9 @@ public final class WorldLifecycleService {
     }
 
     private WorldCheck inspect(String name) throws IOException {
-        String validName = names.requireValid(name);
+        String validName = validName(name);
         WorldSnapshot snapshot = inventory.find(validName)
-                .orElseThrow(() -> new IOException("world is not loaded, managed, or present on disk"));
+                .orElseThrow(() -> new WorldOperationRefused("world is not loaded, managed, or present on disk"));
         return inspect(snapshot);
     }
 
@@ -438,7 +450,7 @@ public final class WorldLifecycleService {
     }
 
     private void quarantine(CommandSender sender, String name) throws Exception {
-        WorldProfile profile = profiles.find(name).orElseThrow(() -> new IOException("only managed worlds can be quarantined"));
+        WorldProfile profile = profiles.find(name).orElseThrow(() -> new WorldOperationRefused("only managed worlds can be quarantined"));
         requireMutable(profile, "delete");
         World loaded = RiftWorldIdentity.findLoaded(profile);
         Path source = loaded == null
@@ -490,7 +502,7 @@ public final class WorldLifecycleService {
     }
 
     private void restore(CommandSender sender, TrashEntry entry) throws Exception {
-        String name = names.requireValid(entry.getWorldName());
+        String name = validName(entry.getWorldName());
         Path source = paths.quarantineDirectory().resolve(entry.getId()).toAbsolutePath().normalize();
         if (!paths.quarantineDirectory().toAbsolutePath().normalize().equals(source.getParent())) {
             throw new IOException("quarantine path escapes its directory");
@@ -502,7 +514,7 @@ public final class WorldLifecycleService {
         Path destination = directories.restoreTarget(restoredProfile);
         if (Files.exists(destination) || directories.exists(name)
                 || profiles.find(name).isPresent() || RiftWorldIdentity.findAnyLoaded(name) != null) {
-            throw new IOException("restore target already exists");
+            throw new WorldOperationRefused("restore target already exists");
         }
         Files.createDirectories(destination.getParent());
         moveDirectory(source, destination);
@@ -602,16 +614,17 @@ public final class WorldLifecycleService {
             requireMutable(profile, "unload");
         }
         if (RiftWorldIdentity.isPrimary(world)) {
-            throw new IOException("the server's overworld, nether, and end cannot be unloaded while it runs");
+            throw new WorldOperationRefused("the server's overworld, nether, and end cannot be unloaded while it runs");
         }
         World evacuation = evacuationWorld();
         if (evacuation.equals(world)) {
-            throw new IOException("configured evacuation world cannot be unloaded");
+            throw new WorldOperationRefused("configured evacuation world cannot be unloaded");
         }
-        Location destination = SafeLanding.find(evacuation.getSpawnLocation());
+        Location destination = evacuation.getSpawnLocation();
         for (Player player : List.copyOf(world.getPlayers())) {
-            if (!player.teleport(destination)) {
-                throw new IOException("could not evacuate player " + player.getName());
+            if (!policies.moveOutOfUnloadingWorld(player, world, destination)) {
+                throw new IOException("could not evacuate player " + player.getName()
+                        + ": no loaded world they can access accepted the move");
             }
         }
         if (save) {
@@ -627,7 +640,7 @@ public final class WorldLifecycleService {
         if (!current.getEvacuationWorld().isBlank()) {
             World configured = RiftWorldIdentity.findLoaded(current.getEvacuationWorld(), profiles);
             if (configured == null) {
-                throw new IOException("configured evacuation world is not loaded: " + current.getEvacuationWorld());
+                throw new WorldOperationRefused("configured evacuation world is not loaded: " + current.getEvacuationWorld());
             }
             return configured;
         }
@@ -640,10 +653,10 @@ public final class WorldLifecycleService {
 
     private void requireMutable(WorldProfile profile, String operation) throws IOException {
         if (profile.isProtectedWorld()) {
-            throw new IOException("world profile is protected from " + operation);
+            throw new WorldOperationRefused("world profile is protected from " + operation);
         }
         if (isPrimary(profile)) {
-            throw new IOException("the server's overworld, nether, and end are protected from " + operation);
+            throw new WorldOperationRefused("the server's overworld, nether, and end are protected from " + operation);
         }
     }
 
@@ -663,11 +676,19 @@ public final class WorldLifecycleService {
         return RiftWorldIdentity.isPrimary(RiftWorldIdentity.findLoaded(name, profiles));
     }
 
+    private String validName(String name) throws WorldOperationRefused {
+        try {
+            return names.requireValid(name);
+        } catch (IllegalArgumentException exception) {
+            throw new WorldOperationRefused(exception.getMessage());
+        }
+    }
+
     private World requireLoaded(String name) throws IOException {
-        String validName = names.requireValid(name);
+        String validName = validName(name);
         World world = RiftWorldIdentity.findLoaded(validName, profiles);
         if (world == null) {
-            throw new IOException("world is not loaded");
+            throw new WorldOperationRefused("world is not loaded");
         }
         return world;
     }
@@ -680,7 +701,7 @@ public final class WorldLifecycleService {
         String owner = value.contains(":") ? value.substring(0, value.indexOf(':')) : value;
         Plugin generatorPlugin = Bukkit.getPluginManager().getPlugin(owner);
         if (generatorPlugin == null || !generatorPlugin.isEnabled()) {
-            throw new IOException("generator plugin is not enabled: " + owner);
+            throw new WorldOperationRefused("generator plugin is not enabled: " + owner);
         }
     }
 
@@ -722,7 +743,7 @@ public final class WorldLifecycleService {
         try {
             return OptionalLong.of(Long.parseLong(value.trim()));
         } catch (NumberFormatException exception) {
-            throw new IOException("seed must be 'random' or a signed 64-bit integer", exception);
+            throw new WorldOperationRefused("seed must be 'random' or a signed 64-bit integer");
         }
     }
 
@@ -741,7 +762,7 @@ public final class WorldLifecycleService {
     private void queue(CommandSender sender, String worldName, String operation, ThrowingOperation task, boolean async) {
         String identity = worldName == null ? "" : worldName;
         if (!locks.acquire(identity)) {
-            fail(sender, operation, identity, new IOException("another Rift operation is already active for this world"));
+            fail(sender, operation, identity, new WorldOperationRefused("another Rift operation is already active for this world"));
             return;
         }
         language.send(sender, RiftMessages.OPERATION_QUEUED, MessageArgs.builder()
@@ -773,7 +794,11 @@ public final class WorldLifecycleService {
         String reason = exception.getMessage() == null || exception.getMessage().isBlank()
                 ? exception.getClass().getSimpleName()
                 : exception.getMessage();
-        plugin.getLogger().log(Level.SEVERE, "Rift " + operation + " failed for " + world, exception);
+        if (exception instanceof WorldOperationRefused) {
+            plugin.getLogger().info("Rift " + operation + " refused for " + world + ": " + reason);
+        } else {
+            plugin.getLogger().log(Level.SEVERE, "Rift " + operation + " failed for " + world, exception);
+        }
         language.send(sender, RiftMessages.OPERATION_FAILED, MessageArgs.builder()
                 .untrusted("operation", operation)
                 .untrusted("world", world)
@@ -800,7 +825,30 @@ public final class WorldLifecycleService {
         }
     }
 
-    private static void moveDirectory(Path source, Path target) throws IOException {
+    /**
+     * Windows can keep a just-unloaded world's files open for a moment, which makes the rename fail
+     * with access denied. Retry briefly before giving up; other failures are reported at once.
+     */
+    static void moveDirectory(Path source, Path target) throws IOException {
+        for (int attempt = 1; ; attempt++) {
+            try {
+                moveOnce(source, target);
+                return;
+            } catch (AccessDeniedException exception) {
+                if (attempt >= MOVE_ATTEMPTS) {
+                    throw exception;
+                }
+                try {
+                    Thread.sleep(MOVE_RETRY_MILLIS);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw exception;
+                }
+            }
+        }
+    }
+
+    private static void moveOnce(Path source, Path target) throws IOException {
         try {
             Files.move(source, target, StandardCopyOption.ATOMIC_MOVE);
         } catch (AtomicMoveNotSupportedException exception) {

@@ -218,6 +218,20 @@ public final class RiftCommands {
         );
     }
 
+    @Director(name = "worlds", aliases = {"browse", "gui"}, description = "Browse, teleport to, and manage worlds in a menu", descriptionKey = "rift.command.worlds")
+    public void worlds(
+            @Param(name = "sender", description = "Command sender", descriptionKey = "rift.parameter.sender", contextual = true) CommandSender sender
+    ) {
+        if (!allowed(sender, "rift.list")) {
+            return;
+        }
+        if (!(sender instanceof Player player)) {
+            language.send(sender, RiftMessages.PLAYER_ONLY);
+            return;
+        }
+        plugin.runtime().worldBrowser().open(player);
+    }
+
     @Director(name = "check-all", description = "Check every matching world without changing it", descriptionKey = "rift.command.check_all")
     public void checkAll(
             @Param(name = "page", description = "Result page number", descriptionKey = "rift.parameter.page", defaultValue = "1") int page,

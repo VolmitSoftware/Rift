@@ -226,6 +226,7 @@ public final class RiftCommandService implements CommandExecutor, TabCompleter {
         permissions.put("tp", "rift.teleport");
         permissions.put("send", "rift.teleport.others");
         permissions.put("list", "rift.list");
+        permissions.put("worlds", "rift.list");
         permissions.put("info", "rift.info");
         permissions.put("generators", "rift.generators");
         permissions.put("config", "rift.config");

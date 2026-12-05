@@ -288,7 +288,78 @@ public final class RiftMessages {
     public static final TextKey GUI_POLICY_DAMAGE_AMOUNT = key("rift.gui.policy_damage_amount", "&dDamage per block");
     public static final TextKey GUI_POLICY_DAMAGE_BUFFER = key("rift.gui.policy_damage_buffer", "&dDamage buffer (blocks)");
 
-    public static final TextKey WORLD_ALREADY_EXISTS = key("rift.world.already_exists", CHAT_PREFIX + "&e{world} already exists. Use &f/rift info {world}&e to inspect it, or choose another name.");
+    public static final TextKey COMMAND_WORLDS = key("rift.command.worlds", "Browse, teleport to, and manage worlds in a menu");
+    public static final TextKey GUI_BROWSER_TITLE = key("rift.gui.browser.title", "{prefix} Worlds");
+    public static final TextKey GUI_BROWSER_WORLD_TITLE = key("rift.gui.browser.world_title", "{prefix}: {world}");
+    public static final TextKey GUI_BROWSER_CONFIRM_TITLE = key("rift.gui.browser.confirm_title", "{prefix}: Confirm");
+    public static final TextKey GUI_BROWSER_CREATE_TITLE = key("rift.gui.browser.create_title", "{prefix}: New world");
+    public static final TextKey GUI_BROWSER_SUMMARY = key("rift.gui.browser.summary", "&dServer worlds");
+    public static final TextKey GUI_BROWSER_SUMMARY_LOADED = key("rift.gui.browser.summary_loaded", "&7Loaded: &f{count}");
+    public static final TextKey GUI_BROWSER_SUMMARY_MANAGED = key("rift.gui.browser.summary_managed", "&7Managed: &f{count}");
+    public static final TextKey GUI_BROWSER_SUMMARY_QUARANTINE = key("rift.gui.browser.summary_quarantine", "&7In quarantine: &f{count}");
+    public static final TextKey GUI_BROWSER_STATE_LOADED = key("rift.gui.browser.state_loaded", "&aLoaded");
+    public static final TextKey GUI_BROWSER_STATE_UNLOADED = key("rift.gui.browser.state_unloaded", "&7Unloaded");
+    public static final TextKey GUI_BROWSER_STATE_MISSING = key("rift.gui.browser.state_missing", "&cWorld files are missing");
+    public static final TextKey GUI_BROWSER_STATE_BUSY = key("rift.gui.browser.state_busy", "&eAn operation is running");
+    public static final TextKey GUI_BROWSER_UNMANAGED = key("rift.gui.browser.unmanaged", "&7Found on disk, not managed yet");
+    public static final TextKey GUI_BROWSER_PRIMARY = key("rift.gui.browser.primary", "&7Primary server world");
+    public static final TextKey GUI_BROWSER_PLAYERS = key("rift.gui.browser.players", "&7Players: &f{count}");
+    public static final TextKey GUI_BROWSER_PLAYERS_LIMIT = key("rift.gui.browser.players_limit", "&7Players: &f{count}&7 of &f{limit}");
+    public static final TextKey GUI_BROWSER_ENVIRONMENT = key("rift.gui.browser.environment", "&7Environment: &f{value}");
+    public static final TextKey GUI_BROWSER_GENERATOR = key("rift.gui.browser.generator", "&7Generator: &f{value}");
+    public static final TextKey GUI_BROWSER_TAGS = key("rift.gui.browser.tags", "&7Tags: &f{value}");
+    public static final TextKey GUI_BROWSER_AUTOLOADS = key("rift.gui.browser.autoloads", "&7Loads at startup");
+    public static final TextKey GUI_BROWSER_PROTECTED = key("rift.gui.browser.protected", "&7Protected from quarantine");
+    public static final TextKey GUI_BROWSER_HINT_TELEPORT = key("rift.gui.browser.hint_teleport", "&8Left-click to teleport");
+    public static final TextKey GUI_BROWSER_HINT_MANAGE = key("rift.gui.browser.hint_manage", "&8Right-click to manage");
+    public static final TextKey GUI_BROWSER_HINT_OPEN = key("rift.gui.browser.hint_open", "&8Click to manage");
+    public static final TextKey GUI_BROWSER_HINT_CYCLE = key("rift.gui.browser.hint_cycle", "&8Left-click: next; right-click: previous");
+    public static final TextKey GUI_BROWSER_FILTER = key("rift.gui.browser.filter", "&dShowing: &f{value}");
+    public static final TextKey GUI_BROWSER_FILTER_ALL = key("rift.gui.browser.filter_all", "All worlds");
+    public static final TextKey GUI_BROWSER_FILTER_LOADED = key("rift.gui.browser.filter_loaded", "Loaded worlds");
+    public static final TextKey GUI_BROWSER_FILTER_UNLOADED = key("rift.gui.browser.filter_unloaded", "Unloaded worlds");
+    public static final TextKey GUI_BROWSER_FILTER_QUARANTINE = key("rift.gui.browser.filter_quarantine", "Quarantine");
+    public static final TextKey GUI_BROWSER_TAG = key("rift.gui.browser.tag", "&dTag: &f{value}");
+    public static final TextKey GUI_BROWSER_TAG_ALL = key("rift.gui.browser.tag_all", "Any tag");
+    public static final TextKey GUI_BROWSER_EMPTY = key("rift.gui.browser.empty", "&7No worlds match this filter");
+    public static final TextKey GUI_BROWSER_EMPTY_HINT = key("rift.gui.browser.empty_hint", "&8Change the filter or tag below to see more");
+    public static final TextKey GUI_BROWSER_EMPTY_QUARANTINE = key("rift.gui.browser.empty_quarantine", "&7Quarantine is empty");
+    public static final TextKey GUI_BROWSER_QUARANTINE_ID = key("rift.gui.browser.quarantine_id", "&7Entry: &f{id}");
+    public static final TextKey GUI_BROWSER_QUARANTINE_HINT = key("rift.gui.browser.quarantine_hint", "&8Click to restore the files and profile without loading");
+    public static final TextKey GUI_BROWSER_SETTINGS = key("rift.gui.browser.settings", "&dSettings");
+    public static final TextKey GUI_BROWSER_SETTINGS_HINT = key("rift.gui.browser.settings_hint", "&8Open the {prefix} configuration editor");
+    public static final TextKey GUI_BROWSER_CREATE = key("rift.gui.browser.create", "&aCreate a world");
+    public static final TextKey GUI_BROWSER_CREATE_HINT = key("rift.gui.browser.create_hint", "&8Choose the environment, generator, and type");
+    public static final TextKey GUI_BROWSER_TELEPORT = key("rift.gui.browser.teleport", "&aTeleport here");
+    public static final TextKey GUI_BROWSER_TELEPORT_HINT = key("rift.gui.browser.teleport_hint", "&8Sends you to this world's spawn");
+    public static final TextKey GUI_BROWSER_LOAD = key("rift.gui.browser.load", "&aLoad world");
+    public static final TextKey GUI_BROWSER_UNLOAD = key("rift.gui.browser.unload", "&6Unload world");
+    public static final TextKey GUI_BROWSER_UNLOAD_HINT = key("rift.gui.browser.unload_hint", "&8Saves the world, moves players out, then unloads it");
+    public static final TextKey GUI_BROWSER_IMPORT = key("rift.gui.browser.import", "&aImport world");
+    public static final TextKey GUI_BROWSER_IMPORT_HINT = key("rift.gui.browser.import_hint", "&8Manages this folder with the vanilla generator. Use /rift import for another generator.");
+    public static final TextKey GUI_BROWSER_POLICIES = key("rift.gui.browser.policies", "&dEdit policies");
+    public static final TextKey GUI_BROWSER_POLICIES_HINT = key("rift.gui.browser.policies_hint", "&8Game mode, PvP, access, limits, spawn, border, and game rules");
+    public static final TextKey GUI_BROWSER_AUTOLOAD = key("rift.gui.browser.autoload", "&dLoad at startup");
+    public static final TextKey GUI_BROWSER_PROTECT = key("rift.gui.browser.protect", "&dProtect from quarantine");
+    public static final TextKey GUI_BROWSER_PLAYER_LIST = key("rift.gui.browser.player_list", "&dPlayers here");
+    public static final TextKey GUI_BROWSER_PLAYER_MORE = key("rift.gui.browser.player_more", "&7and {count} more");
+    public static final TextKey GUI_BROWSER_DELETE = key("rift.gui.browser.delete", "&cMove to quarantine");
+    public static final TextKey GUI_BROWSER_DELETE_HINT = key("rift.gui.browser.delete_hint", "&8Unloads the world and moves its files to quarantine");
+    public static final TextKey GUI_BROWSER_UNMANAGE = key("rift.gui.browser.unmanage", "&cStop managing");
+    public static final TextKey GUI_BROWSER_UNMANAGE_HINT = key("rift.gui.browser.unmanage_hint", "&8Removes the profile. The files and loaded world stay as they are.");
+    public static final TextKey GUI_BROWSER_CONFIRM_DELETE = key("rift.gui.browser.confirm_delete", "&cQuarantine {world}");
+    public static final TextKey GUI_BROWSER_CONFIRM_DELETE_HINT = key("rift.gui.browser.confirm_delete_hint", "&7Restore it later from the Quarantine filter");
+    public static final TextKey GUI_BROWSER_CONFIRM_UNMANAGE = key("rift.gui.browser.confirm_unmanage", "&cStop managing {world}");
+    public static final TextKey GUI_BROWSER_CONFIRM_UNMANAGE_HINT = key("rift.gui.browser.confirm_unmanage_hint", "&7Its policies stop applying. Import it again to manage it.");
+    public static final TextKey GUI_BROWSER_CANCEL = key("rift.gui.browser.cancel", "&aCancel");
+    public static final TextKey GUI_BROWSER_CREATE_ENVIRONMENT = key("rift.gui.browser.create_environment", "&dEnvironment");
+    public static final TextKey GUI_BROWSER_CREATE_GENERATOR = key("rift.gui.browser.create_generator", "&dGenerator");
+    public static final TextKey GUI_BROWSER_CREATE_TYPE = key("rift.gui.browser.create_type", "&dWorld type");
+    public static final TextKey GUI_BROWSER_CREATE_SEED = key("rift.gui.browser.create_seed", "&7Seed: random. Use /rift create to choose one.");
+    public static final TextKey GUI_BROWSER_CREATE_NAME = key("rift.gui.browser.create_name", "&aName and create");
+    public static final TextKey GUI_BROWSER_CREATE_NAME_HINT = key("rift.gui.browser.create_name_hint", "&8Closes the menu so you can type the name in chat");
+
+    public static final TextKey WORLD_ALREADY_EXISTS =key("rift.world.already_exists", CHAT_PREFIX + "&e{world} already exists. Use &f/rift info {world}&e to inspect it, or choose another name.");
 
     public static final TextKey COMMAND_POLICY_PLAYER_LIMIT = key("rift.command.policy_player_limit", "Limit players entering this world; 0 means unlimited");
     public static final TextKey COMMAND_POLICY_TRAVEL_ENTRY = key("rift.command.policy_travel_entry", "Control cross-world entry; DENY blocks entry, INHERIT leaves it unchanged");
@@ -306,6 +377,24 @@ public final class RiftMessages {
     public static final TextKey POLICY_PLACEMENT_FAILED = key("rift.message.policy_placement_failed", "No accessible world has room for you. Please contact a server administrator.");
 
     private static final List<TextKey> KEYS = List.of(
+            COMMAND_WORLDS, GUI_BROWSER_TITLE, GUI_BROWSER_WORLD_TITLE, GUI_BROWSER_CONFIRM_TITLE, GUI_BROWSER_CREATE_TITLE,
+            GUI_BROWSER_SUMMARY, GUI_BROWSER_SUMMARY_LOADED, GUI_BROWSER_SUMMARY_MANAGED, GUI_BROWSER_SUMMARY_QUARANTINE,
+            GUI_BROWSER_STATE_LOADED, GUI_BROWSER_STATE_UNLOADED, GUI_BROWSER_STATE_MISSING, GUI_BROWSER_STATE_BUSY,
+            GUI_BROWSER_UNMANAGED, GUI_BROWSER_PRIMARY, GUI_BROWSER_PLAYERS, GUI_BROWSER_PLAYERS_LIMIT,
+            GUI_BROWSER_ENVIRONMENT, GUI_BROWSER_GENERATOR, GUI_BROWSER_TAGS, GUI_BROWSER_AUTOLOADS, GUI_BROWSER_PROTECTED,
+            GUI_BROWSER_HINT_TELEPORT, GUI_BROWSER_HINT_MANAGE, GUI_BROWSER_HINT_OPEN, GUI_BROWSER_HINT_CYCLE,
+            GUI_BROWSER_FILTER, GUI_BROWSER_FILTER_ALL, GUI_BROWSER_FILTER_LOADED, GUI_BROWSER_FILTER_UNLOADED,
+            GUI_BROWSER_FILTER_QUARANTINE, GUI_BROWSER_TAG, GUI_BROWSER_TAG_ALL, GUI_BROWSER_EMPTY, GUI_BROWSER_EMPTY_HINT,
+            GUI_BROWSER_EMPTY_QUARANTINE, GUI_BROWSER_QUARANTINE_ID, GUI_BROWSER_QUARANTINE_HINT,
+            GUI_BROWSER_SETTINGS, GUI_BROWSER_SETTINGS_HINT, GUI_BROWSER_CREATE, GUI_BROWSER_CREATE_HINT,
+            GUI_BROWSER_TELEPORT, GUI_BROWSER_TELEPORT_HINT, GUI_BROWSER_LOAD, GUI_BROWSER_UNLOAD, GUI_BROWSER_UNLOAD_HINT,
+            GUI_BROWSER_IMPORT, GUI_BROWSER_IMPORT_HINT, GUI_BROWSER_POLICIES, GUI_BROWSER_POLICIES_HINT,
+            GUI_BROWSER_AUTOLOAD, GUI_BROWSER_PROTECT, GUI_BROWSER_PLAYER_LIST, GUI_BROWSER_PLAYER_MORE,
+            GUI_BROWSER_DELETE, GUI_BROWSER_DELETE_HINT, GUI_BROWSER_UNMANAGE, GUI_BROWSER_UNMANAGE_HINT,
+            GUI_BROWSER_CONFIRM_DELETE, GUI_BROWSER_CONFIRM_DELETE_HINT, GUI_BROWSER_CONFIRM_UNMANAGE,
+            GUI_BROWSER_CONFIRM_UNMANAGE_HINT, GUI_BROWSER_CANCEL, GUI_BROWSER_CREATE_ENVIRONMENT,
+            GUI_BROWSER_CREATE_GENERATOR, GUI_BROWSER_CREATE_TYPE, GUI_BROWSER_CREATE_SEED, GUI_BROWSER_CREATE_NAME,
+            GUI_BROWSER_CREATE_NAME_HINT,
             COMMAND_POLICY_PLAYER_LIMIT, COMMAND_POLICY_TRAVEL_ENTRY, COMMAND_POLICY_TRAVEL_EXIT,
             COMMAND_POLICY_FIRST_JOIN, COMMAND_POLICY_LOGIN, PARAMETER_PLAYER_LIMIT,
             LABEL_POLICY_PLAYER_LIMIT, LABEL_POLICY_TRAVEL_ENTRY, LABEL_POLICY_TRAVEL_EXIT,

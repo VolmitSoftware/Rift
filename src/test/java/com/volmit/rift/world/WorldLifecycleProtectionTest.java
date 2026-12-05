@@ -34,10 +34,24 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 final class WorldLifecycleProtectionTest {
+    @Test
+    void loadingAnAlreadyLoadedWorldIsARefusalNotAnError() {
+        try (Context context = new Context()) {
+            context.loaded(RiftWorldIdentity.key("arena"));
+
+            context.service.load(context.sender, "arena", "vanilla");
+            context.global.removeFirst().run();
+
+            assertThat(context.failure("load", "arena")).isEqualTo("world is already loaded");
+        }
+    }
+
     @Test
     void vanillaNetherCannotBeUnloaded() {
         try (Context context = new Context()) {
@@ -110,10 +124,17 @@ final class WorldLifecycleProtectionTest {
             return world;
         }
 
+        /** Refusals are logged as a single line without a stack trace; returns the logged reason. */
         private String failure(String operation, String world) {
-            ArgumentCaptor<Throwable> failure = ArgumentCaptor.forClass(Throwable.class);
-            verify(logger).log(eq(Level.SEVERE), eq("Rift " + operation + " failed for " + world), failure.capture());
-            return failure.getValue().getMessage();
+            ArgumentCaptor<String> lines = ArgumentCaptor.forClass(String.class);
+            verify(logger, atLeastOnce()).info(lines.capture());
+            verify(logger, never()).log(eq(Level.SEVERE), anyString(), any(Throwable.class));
+            String prefix = "Rift " + operation + " refused for " + world + ": ";
+            return lines.getAllValues().stream()
+                    .filter(line -> line.startsWith(prefix))
+                    .map(line -> line.substring(prefix.length()))
+                    .findFirst()
+                    .orElseThrow(() -> new AssertionError("No refusal logged for " + operation + " " + world + ": " + lines.getAllValues()));
         }
 
         @Override

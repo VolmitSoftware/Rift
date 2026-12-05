@@ -41,6 +41,7 @@ final class WorldAdmissionPolicies implements Listener {
     private final Map<UUID, JoinPlacement> joining = new ConcurrentHashMap<>();
     private final Map<PlayerTeleportEvent, WorldAdmissionLedger.Reservation> teleportReservations = new ConcurrentHashMap<>();
     private final Map<UUID, Evacuation> evacuating = new ConcurrentHashMap<>();
+    private final Map<UUID, UUID> unloadMoves = new ConcurrentHashMap<>();
     private volatile Map<UUID, Spawn> spawns = Map.of();
     private final Map<UUID, Landing> landings = new ConcurrentHashMap<>();
 
@@ -151,6 +152,37 @@ final class WorldAdmissionPolicies implements Listener {
         teleport(event, true);
     }
 
+    /**
+     * Moves a player out of a world Rift is unloading. Player limits and travel rules can't block the move, but world
+     * access still applies, so a player who can't enter the preferred world goes to the first one they can.
+     */
+    boolean moveOutOfUnloadingWorld(Player player, World unloading, Location preferred) {
+        Location destination = accessibleDestination(player, unloading, preferred);
+        if (destination == null) {
+            return false;
+        }
+        UUID id = player.getUniqueId();
+        unloadMoves.put(id, destination.getWorld().getUID());
+        try {
+            return player.teleport(SafeLanding.find(destination));
+        } finally {
+            unloadMoves.remove(id);
+        }
+    }
+
+    private Location accessibleDestination(Player player, World unloading, Location preferred) {
+        if (hasAccess(player, preferred.getWorld())) {
+            return preferred;
+        }
+        for (Spawn candidate : spawns.values()) {
+            World world = candidate.location().getWorld();
+            if (world != null && !world.equals(unloading) && hasAccess(player, world)) {
+                return candidate.location().clone();
+            }
+        }
+        return null;
+    }
+
     private void teleport(PlayerTeleportEvent event, boolean reserve) {
         if (event.isCancelled() || event.getTo() == null || event.getTo().getWorld() == null) {
             return;
@@ -166,13 +198,17 @@ final class WorldAdmissionPolicies implements Listener {
         Evacuation evacuation = evacuating.get(player.getUniqueId());
         boolean recovery = evacuation != null && !evacuation.eventCaptured && evacuation.destination.equals(target.getUID())
                 && event.getCause() == PlayerTeleportEvent.TeleportCause.PLUGIN;
-        if (!recovery && sourceProfile != null
+        boolean unloadMove = reserve && target.getUID().equals(unloadMoves.get(player.getUniqueId()));
+        if (!recovery && !unloadMove && sourceProfile != null
                 && sourceProfile.getTravelExit().equals("DENY") && !player.hasPermission("rift.travel.bypass")) {
             event.setCancelled(true);
             travelDenied(player, sourceProfile.getName());
             return;
         }
-        if (!admit(player, target, true, reserve)) {
+        boolean admitted = unloadMove
+                ? hasAccess(player, target) && ledger.reserve(player.getUniqueId(), target.getUID(), 0, true)
+                : admit(player, target, true, reserve);
+        if (!admitted) {
             event.setCancelled(true);
             deny(player, target, true);
             return;

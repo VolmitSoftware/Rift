@@ -12,6 +12,7 @@ import com.volmit.rift.config.RiftConfigManager;
 import com.volmit.rift.debug.RiftDebugContributor;
 import com.volmit.rift.feedback.RiftFeedbackService;
 import com.volmit.rift.gui.RiftConfigMenu;
+import com.volmit.rift.gui.RiftWorldBrowserMenu;
 import com.volmit.rift.gui.RiftWorldPolicyMenu;
 import com.volmit.rift.hotload.RiftHotloadService;
 import com.volmit.rift.localization.RiftLocalization;
@@ -57,6 +58,7 @@ public final class RiftRuntime {
     private RiftHotloadService hotload;
     private RiftConfigMenu configMenu;
     private RiftWorldPolicyMenu policyMenu;
+    private RiftWorldBrowserMenu worldBrowser;
     private RiftCommandService commands;
 
     RiftRuntime(Rift plugin) {
@@ -128,6 +130,8 @@ public final class RiftRuntime {
             plugin.getServer().getPluginManager().registerEvents(configMenu, plugin);
             policyMenu = new RiftWorldPolicyMenu(plugin);
             plugin.getServer().getPluginManager().registerEvents(policyMenu, plugin);
+            worldBrowser = new RiftWorldBrowserMenu(plugin);
+            plugin.getServer().getPluginManager().registerEvents(worldBrowser, plugin);
             languageSwitcher = BukkitLanguageSwitcher.register(
                     plugin,
                     language.selections(),
@@ -234,6 +238,10 @@ public final class RiftRuntime {
         return policyMenu;
     }
 
+    public RiftWorldBrowserMenu worldBrowser() {
+        return worldBrowser;
+    }
+
     public RiftHotloadService hotload() {
         return hotload;
     }
@@ -276,6 +284,9 @@ public final class RiftRuntime {
         }
         if (policyMenu != null) {
             policyMenu.shutdown();
+        }
+        if (worldBrowser != null) {
+            worldBrowser.shutdown();
         }
         if (debugDump != null) {
             debugDump.close();

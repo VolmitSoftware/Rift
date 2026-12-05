@@ -95,6 +95,50 @@ final class WorldAdmissionPoliciesTest {
     }
 
     @Test
+    void unloadMoveIgnoresFullDestinationAndTravelLocksOnlyForThatMove() {
+        try (Context context = new Context()) {
+            context.source.setTravelExit("DENY");
+            context.target.setTravelEntry("DENY");
+            context.target.setPlayerLimit(1);
+            context.policies.changed(context.player(context.lobby));
+            context.fireTeleportEvents(context.player);
+
+            assertThat(context.policies.moveOutOfUnloadingWorld(context.player, context.world, context.lobby.getSpawnLocation())).isTrue();
+
+            PlayerTeleportEvent ordinary = context.teleport(context.lobby);
+            context.policies.teleport(ordinary);
+            assertThat(ordinary.isCancelled()).isTrue();
+        }
+    }
+
+    @Test
+    void unloadMoveSendsAPlayerWithoutAccessToTheNextWorldTheyCanEnter() {
+        try (Context context = new Context()) {
+            World hub = context.world("hub");
+            context.profile("hub");
+            context.bukkit.when(Bukkit::getWorlds).thenReturn(List.of(context.world, context.lobby, hub));
+            context.policies.refresh();
+            context.target.setAccessPermission("private.lobby");
+            context.fireTeleportEvents(context.player);
+
+            assertThat(context.policies.moveOutOfUnloadingWorld(context.player, context.world, context.lobby.getSpawnLocation())).isTrue();
+
+            verify(context.player).teleport(hub.getSpawnLocation());
+        }
+    }
+
+    @Test
+    void unloadMoveFailsWhenThePlayerCanAccessNoOtherWorld() {
+        try (Context context = new Context()) {
+            context.target.setAccessPermission("private.lobby");
+
+            assertThat(context.policies.moveOutOfUnloadingWorld(context.player, context.world, context.lobby.getSpawnLocation())).isFalse();
+
+            verify(context.player, never()).teleport(any(Location.class));
+        }
+    }
+
+    @Test
     void portalSearchDoesNotHoldCapacityBeforeFinalTeleport() {
         try (Context context = new Context()) {
             context.target.setPlayerLimit(1);
@@ -355,6 +399,14 @@ final class WorldAdmissionPoliciesTest {
             when(result.getWorld()).thenReturn(current);
             when(result.getLocation()).thenReturn(location);
             return result;
+        }
+
+        private void fireTeleportEvents(Player mover) {
+            when(mover.teleport(any(Location.class))).thenAnswer(invocation -> {
+                PlayerTeleportEvent event = new PlayerTeleportEvent(mover, mover.getLocation(), invocation.getArgument(0));
+                policies.teleport(event);
+                return !event.isCancelled();
+            });
         }
 
         private PlayerTeleportEvent teleport(World destination) {
