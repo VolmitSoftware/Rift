@@ -7,7 +7,7 @@ authors:
   - Vatuu
 website: https://volmit.com
 api-version: '${apiVersion}'
-description: Safe world lifecycle management for Paper 26.1 through 26.3 on Java 25 or newer
+description: Safe world lifecycle management for Paper 26.1 through 26.4 on Java 25 or newer
 load: POSTWORLD
 folia-supported: true
 softdepend: [PlaceholderAPI]

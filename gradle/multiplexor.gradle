@@ -19,7 +19,7 @@ afterEvaluate {
                 path: relativePath(archive),
                 role: 'runtime',
                 platforms: ['plugin'],
-                minecraftVersions: ['26.1-26.3']
+                minecraftVersions: ['26.1-26.4']
             ]]
         ]]
     ]

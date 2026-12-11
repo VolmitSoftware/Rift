@@ -26,7 +26,7 @@ apply plugin: 'art.arcane.volmit-packaging'
 tasks.named('slimJar').get()
 
 group = 'com.volmit.rift'
-version = '2.0.0-26.1-26.3'
+version = '2.0.0-26.1-26.4'
 
 String apiVersion = '26.1'
 String mainClass = 'com.volmit.rift.Rift'
@@ -110,13 +110,22 @@ configurations {
             attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25)
         }
     }
+    latestStablePaperCompatibility {
+        canBeConsumed = false
+        canBeResolved = true
+        attributes {
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_API))
+            attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25)
+        }
+    }
 }
 
 dependencies {
     compileOnly('io.papermc.paper:paper-api:26.2.build.121-stable')
     compileOnly('me.clip:placeholderapi:2.12.3') { transitive = false }
     minimumPaperCompatibility('io.papermc.paper:paper-api:26.1.2.build.74-stable')
-    maximumPaperCompatibility('io.papermc.paper:paper-api:26.3.build.178-stable')
+    latestStablePaperCompatibility('io.papermc.paper:paper-api:26.3.build.178-stable')
+    maximumPaperCompatibility('io.papermc.paper:paper-api:26.4.build.58-alpha')
 
     implementation(volmLibCoordinate) {
         changing = true
@@ -152,6 +161,7 @@ tasks.withType(JavaCompile).configureEach {
 
 Map<String, String> compatibilityTargets = [
         compileMinimumPaperCompatibility: 'minimumPaperCompatibility',
+        compileLatestStablePaperCompatibility: 'latestStablePaperCompatibility',
         compileMaximumPaperCompatibility: 'maximumPaperCompatibility'
 ]
 compatibilityTargets.each { String taskName, String configurationName ->

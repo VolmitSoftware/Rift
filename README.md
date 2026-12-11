@@ -2,7 +2,7 @@
 
 World management for Paper: create, import, load, unload, teleport, and recover deleted worlds from quarantine.
 
-Requires Minecraft **26.1 through 26.3**, including patch releases, and **Java 25 or newer**. Folia can use the inspection, configuration, and teleport tools; dynamic world lifecycle operations are disabled.
+Requires Minecraft **26.1 through 26.4**, including patch releases, and **Java 25 or newer**. Folia can use the inspection, configuration, and teleport tools; dynamic world lifecycle operations are disabled.
 
 Run `/rift help` for commands, `/rift worlds` to browse and manage worlds, `/rift config` for settings, and `/rift policy edit` for per-world rules. Configuration, profiles, and installed language files hot-load automatically.
 

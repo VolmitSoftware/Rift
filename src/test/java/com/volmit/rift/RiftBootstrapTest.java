@@ -26,7 +26,7 @@ final class RiftBootstrapTest {
         Logger logger = mock(Logger.class);
         when(plugin.getServer()).thenReturn(server);
         when(plugin.getLogger()).thenReturn(logger);
-        when(server.getMinecraftVersion()).thenReturn("26.4");
+        when(server.getMinecraftVersion()).thenReturn("26.5");
         when(server.getPluginManager()).thenReturn(manager);
         doCallRealMethod().when(plugin).onLoad();
         doCallRealMethod().when(plugin).onEnable();
@@ -38,7 +38,7 @@ final class RiftBootstrapTest {
             plugin.onDisable();
 
             assertThat(builders.constructed()).isEmpty();
-            verify(logger).severe(RiftCompatibility.rejectionMessage("26.4", Runtime.version().feature()));
+            verify(logger).severe(RiftCompatibility.rejectionMessage("26.5", Runtime.version().feature()));
             verify(manager).disablePlugin(plugin);
             verify(server).getMinecraftVersion();
             verify(server).getPluginManager();
