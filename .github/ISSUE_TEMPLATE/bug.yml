@@ -9,7 +9,7 @@ body:
       value: |
         Make sure you're on the [latest release](https://github.com/VolmitSoftware/Rift/releases/latest) and that it hasn't [already been reported](https://github.com/VolmitSoftware/Rift/issues?q=is%3Aissue).
 
-        Rift supports Minecraft 26.1 through 26.4.1 on Paper, with Java 25 or newer. On Folia, world creation, loading, and unloading are disabled.
+        Rift supports Minecraft 26.1 through 26.4.1 on Paper, Purpur, Leaf, Folia, and Canvas, with Java 25 or newer. On Folia and Canvas, world creation, loading, and unloading are disabled.
   - type: textarea
     id: issue
     attributes:
@@ -49,7 +49,10 @@ body:
       label: Server software
       options:
         - "Paper"
+        - "Purpur"
+        - "Leaf"
         - "Folia"
+        - "Canvas"
         - Other (unsupported)
     validations:
       required: true
