@@ -26,18 +26,18 @@ final class RiftCompatibilityTest {
     @ParameterizedTest
     @ValueSource(ints = {25, 26, 27})
     void acceptsJava25AndNewer(int javaVersion) {
-        assertThat(RiftCompatibility.supports("26.4", javaVersion)).isTrue();
+        assertThat(RiftCompatibility.supports("26.4.1", javaVersion)).isTrue();
     }
 
     @ParameterizedTest
     @ValueSource(ints = {17, 21, 24})
     void rejectsJavaOlderThan25(int javaVersion) {
-        assertThat(RiftCompatibility.supports("26.4", javaVersion)).isFalse();
+        assertThat(RiftCompatibility.supports("26.4.1", javaVersion)).isFalse();
     }
 
     @Test
     void refusalNamesTheSupportedAndDetectedVersions() {
         assertThat(RiftCompatibility.rejectionMessage("26.5", 26))
-                .isEqualTo("Rift requires Minecraft 26.1 - 26.4 release versions and Java 25 or newer; detected Minecraft 26.5 and Java 26. Rift will remain disabled.");
+                .isEqualTo("Rift requires Minecraft 26.1 - 26.4.1 release versions and Java 25 or newer; detected Minecraft 26.5 and Java 26. Rift will remain disabled.");
     }
 }

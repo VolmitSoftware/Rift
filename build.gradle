@@ -26,7 +26,7 @@ apply plugin: 'art.arcane.volmit-packaging'
 tasks.named('slimJar').get()
 
 group = 'com.volmit.rift'
-version = '2.0.0-26.1-26.4'
+version = '2.0.0-26.1-26.4.1'
 
 String apiVersion = '26.1'
 String mainClass = 'com.volmit.rift.Rift'
@@ -125,7 +125,7 @@ dependencies {
     compileOnly('me.clip:placeholderapi:2.12.3') { transitive = false }
     minimumPaperCompatibility('io.papermc.paper:paper-api:26.1.2.build.74-stable')
     latestStablePaperCompatibility('io.papermc.paper:paper-api:26.3.build.178-stable')
-    maximumPaperCompatibility('io.papermc.paper:paper-api:26.4.build.58-alpha')
+    maximumPaperCompatibility('io.papermc.paper:paper-api:26.4.1.build.81-alpha')
 
     implementation(volmLibCoordinate) {
         changing = true
