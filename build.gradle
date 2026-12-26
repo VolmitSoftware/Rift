@@ -11,7 +11,7 @@ buildscript {
         maven { url = uri('https://jitpack.io') }
     }
     dependencies {
-        classpath('com.github.VolmitSoftware.VolmLib:packaging:master-SNAPSHOT')
+        classpath("com.github.VolmitSoftware.VolmLib:packaging:${gradle.ext.volmLibVersion}")
     }
 }
 
@@ -32,9 +32,6 @@ String apiVersion = '26.1'
 String mainClass = 'com.volmit.rift.Rift'
 String relocatedLibraryPackage = 'com.volmit.rift.libs'
 File buildsDirectory = file(providers.gradleProperty('buildsDirectory').getOrElse('../BUILDS'))
-String volmLibCoordinate = providers.gradleProperty('volmLibCoordinate')
-        .orElse('com.github.VolmitSoftware:VolmLib:master-SNAPSHOT')
-        .get()
 String languageSourceRepository = providers.gradleProperty('languageSourceRepository').orElse('VolmitSoftware/Rift').get()
 String languageSourceBranch = providers.gradleProperty('languageSourceBranch').orElse(providers.provider {
     try {
@@ -127,10 +124,7 @@ dependencies {
     latestStablePaperCompatibility('io.papermc.paper:paper-api:26.3.build.178-stable')
     maximumPaperCompatibility('io.papermc.paper:paper-api:26.4.1.build.81-alpha')
 
-    implementation(volmLibCoordinate) {
-        changing = true
-        transitive = false
-    }
+    implementation("com.github.VolmitSoftware.VolmLib:volmlib-shared:${gradle.ext.volmLibVersion}") { transitive = false }
     implementation('de.crazydev22.slimjar.helper:spigot:2.1.9')
     slimApi('com.google.code.gson:gson:2.10.1')
     slimApi('com.moandjiezana.toml:toml4j:0.7.2')
@@ -440,11 +434,6 @@ pluginPackaging {
             ]
         }
     }
-}
-
-configurations.configureEach {
-    resolutionStrategy.cacheChangingModulesFor(0, 'seconds')
-    resolutionStrategy.cacheDynamicVersionsFor(0, 'seconds')
 }
 
 apply from: 'gradle/multiplexor.gradle'

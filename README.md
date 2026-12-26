@@ -9,10 +9,12 @@ Run `/rift help` for commands, `/rift worlds` to browse and manage worlds, `/rif
 ## Build
 
 ```shell
+git clone https://github.com/VolmitSoftware/Rift.git
+cd Rift
 ./gradlew clean build
 ```
 
-On Windows, use `gradlew.bat clean build`. The verified distribution is written to `build/libs/` and staged as `../BUILDS/Rift.jar`; `-PbuildsDirectory=<path>` changes the staging directory. A sibling VolmLib checkout is used automatically; `-PuseLocalVolmLib=false` selects the published dependency.
+On Windows, use `gradlew.bat clean build`. The verified distribution is written to `build/libs/` and staged as `../BUILDS/Rift.jar`; `-PbuildsDirectory=<path>` changes the staging directory. A `VolmLib` checkout beside this folder is used when its `volmLibVersion` is the same as in `gradle.properties` here; another version stops the build. `-PuseLocalVolmLib=false` takes the published VolmLib.
 
 ## Links
 
